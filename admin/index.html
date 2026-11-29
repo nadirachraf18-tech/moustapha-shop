@@ -59,7 +59,7 @@ input,textarea,select{width:100%;padding:12px 13px;border:1px solid var(--line);
 <script>
 (() => {
  const $ = id => document.getElementById(id);
- let api = (localStorage.getItem("ms_admin_api") || "").replace(/\/$/,"");
+ let api = (localStorage.getItem("ms_admin_api") || "https://moustapha-shop-api.nadirachraf18.workers.dev").replace(/\/$/,"");
  let token = sessionStorage.getItem("ms_admin_token") || "";
  let products = [];
  $("apiInput").value = api;
