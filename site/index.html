@@ -800,17 +800,34 @@ async function load(forceRefresh=false){
   return response.json();
  };
  try{
-  const [c,p,settingsRows]=await Promise.all([
-   restSelect('categories','select=*&is_active=eq.true&order=sort_order.asc'),
-   restSelect('products','select=*&is_active=eq.true&order=created_at.desc'),
-   restSelect('site_settings','select=key,value')
-  ]);
-  cats=Array.isArray(c)?c:[];products=Array.isArray(p)?p:[];settings=Object.fromEntries((Array.isArray(settingsRows)?settingsRows:[]).map(x=>[x.key,x.value]));
+  let source='Cloudflare D1';
+  try{
+   const api='https://moustapha-shop-api.nadirachraf18.workers.dev/api';
+   const [cr,pr,sr]=await Promise.all([
+    fetch(api+'/categories',{cache:'no-store'}),
+    fetch(api+'/products',{cache:'no-store'}),
+    fetch(api+'/settings',{cache:'no-store'})
+   ]);
+   if(!cr.ok||!pr.ok||!sr.ok)throw new Error('Cloudflare API HTTP '+[cr.status,pr.status,sr.status].join('/'));
+   const [cd,pd,sd]=await Promise.all([cr.json(),pr.json(),sr.json()]);
+   if(!Array.isArray(cd.categories)||!Array.isArray(pd.products)||!sd.settings||!pd.products.length)throw new Error('Cloudflare API returned incomplete shop data');
+   cats=cd.categories;products=pd.products;settings=sd.settings;
+  }catch(apiError){
+   source='Supabase fallback';
+   console.warn('Cloudflare API unavailable; using Supabase temporarily:',apiError);
+   const [c,p,settingsRows]=await Promise.all([
+    restSelect('categories','select=*&is_active=eq.true&order=sort_order.asc'),
+    restSelect('products','select=*&is_active=eq.true&order=created_at.desc'),
+    restSelect('site_settings','select=key,value')
+   ]);
+   cats=Array.isArray(c)?c:[];products=Array.isArray(p)?p:[];
+   settings=Object.fromEntries((Array.isArray(settingsRows)?settingsRows:[]).map(x=>[x.key,x.value]));
+  }
+  if(!cats.length&&!products.length)throw new Error('Aucune donnée active trouvée dans Cloudflare ou Supabase.');
   writeShopCache();
   window.__shopLoadErrors=null;
   renderShopData();
-  console.info('Moustapha Shop refreshed from Supabase',{categories:cats.length,products:products.length});
-  if(!cats.length&&!products.length)throw new Error('Supabase connected but returned no active categories or products.');
+  console.info('Moustapha Shop refreshed from '+source,{categories:cats.length,products:products.length});
  }catch(e){
   console.error('Moustapha Shop REST loading failed:',e);
   window.__shopLoadErrors={message:e.message};
