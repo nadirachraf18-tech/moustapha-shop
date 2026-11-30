@@ -100,7 +100,7 @@ export default {
         if (supplied !== expected) return json({ error: "Clé de configuration incorrecte" }, 401);
         const email = String(body.email || "").trim().toLowerCase();
         const password = String(body.password || "");
-        if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return json({ error: "Email invalide" }, 400);
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "Email invalide" }, 400);
         if (password.length < 12) return json({ error: "Le mot de passe doit contenir au moins 12 caractères" }, 400);
         const admin = await env.DB.prepare("SELECT id FROM admin_accounts WHERE email=? AND is_active=1").bind(email).first();
         if (!admin) return json({ error: "Compte Admin introuvable" }, 404);
