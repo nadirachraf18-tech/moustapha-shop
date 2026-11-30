@@ -58,6 +58,14 @@ td{font-size:13px}tr:last-child td{border-bottom:0}tbody tr:hover{background:#ff
       <button id="loginBtn" style="width:100%">Se connecter</button>
     </div>
     <button id="showSetup" type="button" class="secondary" style="width:100%;margin-top:10px">Première configuration / Créer le Super Admin</button>
+    <button id="showRecovery" type="button" class="secondary" style="width:100%;margin-top:10px">Mot de passe oublié ? Réinitialiser</button>
+    <div id="recoveryForm" class="hidden">
+      <div class="notice">Récupération sécurisée avec la clé ADMIN_BOOTSTRAP_SECRET de votre compte Cloudflare. Cette opération révoque les anciennes sessions.</div>
+      <div class="field"><label>Clé de configuration Cloudflare</label><input id="recoverySecret" type="password" autocomplete="off"></div>
+      <div class="field"><label>Email Admin</label><input id="recoveryEmail" type="email"></div>
+      <div class="field"><label>Nouveau mot de passe (12 caractères minimum)</label><input id="recoveryPassword" type="password" autocomplete="new-password"></div>
+      <button id="recoverBtn" style="width:100%">Réinitialiser le mot de passe</button>
+    </div>
     <div id="setupForm" class="hidden">
       <div class="notice">Première configuration : créez le compte Super Admin. La clé de configuration doit être ajoutée comme secret Cloudflare <b>ADMIN_BOOTSTRAP_SECRET</b>.</div>
       <div class="field"><label>Clé de configuration</label><input id="setupSecret" type="password"></div>
@@ -125,6 +133,8 @@ td{font-size:13px}tr:last-child td{border-bottom:0}tbody tr:hover{background:#ff
  }
  $("loginBtn").onclick=async()=>{try{message("Connexion…");const d=await call("/admin/login",{method:"POST",body:JSON.stringify({email:$("loginEmail").value,password:$("loginPassword").value})});token=d.token;sessionStorage.setItem("ms_admin_token",token);showApp(d.admin);}catch(e){message(e.message,"error");}};
  $("showSetup").onclick=()=>{$("setupForm").classList.toggle("hidden");$("loginForm").classList.toggle("hidden");message("Utilisez cette option uniquement si aucun Super Admin n’a encore été créé.");};
+ $("showRecovery").onclick=()=>{$("recoveryForm").classList.toggle("hidden");$("loginForm").classList.toggle("hidden");$("setupForm").classList.add("hidden");message("Entrez la clé secrète Cloudflare pour réinitialiser votre mot de passe.");};
+ $("recoverBtn").onclick=async()=>{try{message("Réinitialisation en cours…");const d=await call("/admin/recover",{method:"POST",body:JSON.stringify({setup_secret:$("recoverySecret").value,email:$("recoveryEmail").value,password:$("recoveryPassword").value})});$("recoverySecret").value="";$("recoveryPassword").value="";message(d.message,"success");$("recoveryForm").classList.add("hidden");$("loginForm").classList.remove("hidden");}catch(e){message(e.message,"error");}};
  $("setupBtn").onclick=async()=>{try{message("Création du compte…");const d=await call("/admin/setup",{method:"POST",body:JSON.stringify({setup_secret:$("setupSecret").value,email:$("setupEmail").value,password:$("setupPassword").value})});$("setupSecret").value="";$("setupPassword").value="";message(d.message,"success");}catch(e){message(e.message,"error");}};
  async function showApp(admin){$("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("adminLabel").textContent=admin.email;$("accountRole").textContent=admin.role;await loadProducts();}
  async function renderProducts(){
