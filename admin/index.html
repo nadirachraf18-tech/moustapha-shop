@@ -69,7 +69,7 @@ input,textarea,select{width:100%;padding:12px 13px;border:1px solid var(--line);
    const headers = {"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})};
    const response = await fetch(endpoint(path),{...options,headers:{...headers,...options.headers}});
    const data = await response.json().catch(()=>({error:"Réponse serveur invalide"}));
-   if(!response.ok) throw new Error(data.error || "Erreur API ("+response.status+")");
+   if(!response.ok) throw new Error((data.error || "Erreur API ("+response.status+")") + (data.detail ? " — " + data.detail : ""));
    return data;
  }
  function message(text, kind="muted"){ $("authMessage").className=kind; $("authMessage").textContent=text; }
