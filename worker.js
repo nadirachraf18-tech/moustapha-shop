@@ -92,6 +92,27 @@ export default {
         return json({ ok: true, message: "Super admin created. You can now sign in." }, 201);
       }
 
+      if (path === "/api/admin/recover" && request.method === "POST") {
+        if (!env.ADMIN_BOOTSTRAP_SECRET) return json({ error: "Recovery is not configured" }, 503);
+        const body = await request.json();
+        const supplied = await digest(String(body.setup_secret || ""));
+        const expected = await digest(env.ADMIN_BOOTSTRAP_SECRET);
+        if (supplied !== expected) return json({ error: "Clé de configuration incorrecte" }, 401);
+        const email = String(body.email || "").trim().toLowerCase();
+        const password = String(body.password || "");
+        if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return json({ error: "Email invalide" }, 400);
+        if (password.length < 12) return json({ error: "Le mot de passe doit contenir au moins 12 caractères" }, 400);
+        const admin = await env.DB.prepare("SELECT id FROM admin_accounts WHERE email=? AND is_active=1").bind(email).first();
+        if (!admin) return json({ error: "Compte Admin introuvable" }, 404);
+        const salt = randomToken(16);
+        const hash = await passwordHash(password, salt);
+        await env.DB.batch([
+          env.DB.prepare("UPDATE admin_accounts SET password_hash=?,password_salt=? WHERE id=?").bind(hash,salt,admin.id),
+          env.DB.prepare("DELETE FROM admin_sessions WHERE admin_id=?").bind(admin.id)
+        ]);
+        return json({ ok: true, message: "Mot de passe réinitialisé. Connectez-vous avec le nouveau mot de passe." });
+      }
+
       if (path === "/api/admin/login" && request.method === "POST") {
         const body = await request.json();
         const email = String(body.email || "").trim().toLowerCase();
