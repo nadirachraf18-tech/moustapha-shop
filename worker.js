@@ -102,7 +102,7 @@ export default {
         const password = String(body.password || "");
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "Email invalide" }, 400);
         if (password.length < 12) return json({ error: "Le mot de passe doit contenir au moins 12 caractères" }, 400);
-        const admin = await env.DB.prepare("SELECT id FROM admin_accounts WHERE email=? AND is_active=1").bind(email).first();
+        const admin = await env.DB.prepare("SELECT id FROM admin_accounts WHERE lower(trim(email))=lower(trim(?)) AND COALESCE(is_active,1)=1").bind(email).first();
         if (!admin) return json({ error: "Compte Admin introuvable" }, 404);
         const salt = randomToken(16);
         const hash = await passwordHash(password, salt);
@@ -117,7 +117,7 @@ export default {
         const body = await request.json();
         const email = String(body.email || "").trim().toLowerCase();
         const password = String(body.password || "");
-        const admin = await env.DB.prepare("SELECT * FROM admin_accounts WHERE email=? AND is_active=1").bind(email).first();
+        const admin = await env.DB.prepare("SELECT * FROM admin_accounts WHERE lower(trim(email))=lower(trim(?)) AND COALESCE(is_active,1)=1").bind(email).first();
         if (!admin) return json({ error: "Email or password is incorrect" }, 401);
         const hash = await passwordHash(password, admin.password_salt);
         if (hash !== admin.password_hash) return json({ error: "Email or password is incorrect" }, 401);
