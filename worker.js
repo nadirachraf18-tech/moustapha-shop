@@ -62,7 +62,7 @@ export default {
         const body = await request.json();
         const name = String(body.name || "").trim();
         const phone = String(body.phone || "").trim();
-        const phoneDigits = phone.replace(/\\D/g, "");
+        const phoneDigits = phone.replace(/\D/g, "");
         const city = String(body.city || "").trim();
         const address = String(body.address || "").trim();
         const notes = String(body.notes || "").trim();
@@ -250,10 +250,10 @@ export default {
 
       if (path === "/api/orders/track" && request.method === "GET") {
         const orderNumber = String(url.searchParams.get("order_number") || "").trim().toUpperCase();
-        const phone = String(url.searchParams.get("phone") || "").replace(/\\D/g, "");
+        const phone = String(url.searchParams.get("phone") || "").replace(/\D/g, "");
         if (!orderNumber || !phone || orderNumber.length > 40 || phone.length < 9 || phone.length > 13) return json({ error: "Numéro de commande ou téléphone invalide" }, 400);
         const order = await env.DB.prepare("SELECT order_number,status,created_at,customer_name,city,phone FROM orders WHERE upper(trim(order_number))=? LIMIT 1").bind(orderNumber).first();
-        if (!order || String(order.phone || "").replace(/\\D/g, "") !== phone) return json({ order: null });
+        if (!order || String(order.phone || "").replace(/\D/g, "") !== phone) return json({ order: null });
         const { phone: _privatePhone, ...safeOrder } = order;
         return json({ order: safeOrder });
       }
