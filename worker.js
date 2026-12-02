@@ -297,7 +297,7 @@ export default {
  env.DB.prepare("SELECT order_number,customer_name,total,status,created_at FROM orders ORDER BY created_at DESC LIMIT 6").all(),
  env.DB.prepare("SELECT oi.product_name,SUM(oi.quantity) AS units FROM order_items oi JOIN orders o ON o.id=oi.order_id WHERE o.status='delivered' GROUP BY oi.product_name ORDER BY units DESC LIMIT 3").all(),
  env.DB.prepare("SELECT id,name,stock,images FROM products WHERE is_active=1 AND stock<=5 ORDER BY stock,name LIMIT 6").all(),
- env.DB.prepare("SELECT date(created_at) AS day,COALESCE(SUM(CASE WHEN status='delivered' THEN total ELSE 0 END),0) AS revenue FROM orders WHERE created_at>=date('now','-6 days') GROUP BY date(created_at) ORDER BY day").all(),
+ env.DB.prepare("WITH RECURSIVE days(day,n) AS (SELECT date('now','-6 days'),0 UNION ALL SELECT date(day,'+1 day'),n+1 FROM days WHERE n<6) SELECT days.day,COALESCE(SUM(CASE WHEN o.status='delivered' THEN o.total ELSE 0 END),0) AS revenue FROM days LEFT JOIN orders o ON date(o.created_at)=days.day GROUP BY days.day ORDER BY days.day").all(),
  env.DB.prepare("SELECT COUNT(DISTINCT phone) AS n FROM orders WHERE phone IS NOT NULL AND phone<>''").first()
  ]);
  return json({dashboard:{orders:Number(summary?.n||0),revenue:Number(summary?.revenue||0),openOrders:Number(summary?.open||0),products:Number(ps?.n||0),activeProducts:Number(ps?.active||0),lowStock:Number(ps?.low||0),customers:Number(customers?.n||0),statuses:statuses.results||[],recent:recent.results||[],topProducts:top.results||[],lowStockProducts:(low.results||[]).map(p=>({...p,images:JSON.parse(p.images||"[]")})),revenueByDay:revenue.results||[]}});
