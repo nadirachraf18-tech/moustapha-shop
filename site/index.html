@@ -790,8 +790,7 @@ async function load(forceRefresh=false){
   window.__shopLoadErrors=null;
   renderShopData();
   if(!forceRefresh&&cacheAge<SHOP_CACHE_TTL){
-   console.info('Moustapha Shop: loaded from local cache',{categories:cats.length,products:products.length,cacheAgeMinutes:Math.round(cacheAge/60000)});
-   return;
+   console.info('Moustapha Shop: showing cached data while refreshing Cloudflare',{categories:cats.length,products:products.length,cacheAgeMinutes:Math.round(cacheAge/60000)});
   }
  }
  try{
@@ -804,12 +803,14 @@ async function load(forceRefresh=false){
   if(!cr.ok||!pr.ok||!sr.ok)throw new Error('Cloudflare API HTTP '+[cr.status,pr.status,sr.status].join('/'));
   const [cd,pd,sd]=await Promise.all([cr.json(),pr.json(),sr.json()]);
   if(!Array.isArray(cd.categories)||!Array.isArray(pd.products)||!sd.settings)throw new Error('Cloudflare API returned incomplete shop data');
-  cats=cd.categories;products=pd.products;settings=sd.settings;
-  if(!cats.length&&!products.length)throw new Error('Aucune donnée active trouvée dans Cloudflare D1.');
+  const nextCats=cd.categories,nextProducts=pd.products,nextSettings=sd.settings;
+  if(!nextCats.length&&!nextProducts.length)throw new Error('Aucune donnée active trouvée dans Cloudflare D1.');
+  const changed=JSON.stringify([cats,products,settings])!==JSON.stringify([nextCats,nextProducts,nextSettings]);
+  cats=nextCats;products=nextProducts;settings=nextSettings;
   writeShopCache();
   window.__shopLoadErrors=null;
-  renderShopData();
-  console.info('Moustapha Shop refreshed from Cloudflare D1',{categories:cats.length,products:products.length});
+  if(changed||!cached)renderShopData();
+  console.info('Moustapha Shop synchronized from Cloudflare D1',{categories:cats.length,products:products.length,changed});
  }catch(e){
   console.error('Moustapha Shop Cloudflare loading failed:',e);
   window.__shopLoadErrors={message:e.message};
@@ -820,6 +821,17 @@ async function load(forceRefresh=false){
   const box=document.querySelector('#shopLoadNotice');
   if(box)box.innerHTML='<div class="msg danger"><b>تعذر تحميل بيانات المتجر من Cloudflare.</b><p style="margin:6px 0">'+esc(e.message)+'</p><button class="btn" onclick="load(true)">إعادة المحاولة</button></div>';
   else app.innerHTML='<section class="section wrap"><div class="msg danger">'+esc(e.message)+'<br><button class="btn" onclick="load(true)">Réessayer</button></div></section>';
+ }
+}
+
+function startShopAutoRefresh(){
+ if(window.__msShopRefreshTimer)clearInterval(window.__msShopRefreshTimer);
+ window.__msShopRefreshTimer=setInterval(()=>{
+  if(document.visibilityState==='visible')load(true);
+ },60000);
+ if(!window.__msShopVisibilityHandler){
+  window.__msShopVisibilityHandler=()=>{if(document.visibilityState==='visible')load(true)};
+  document.addEventListener('visibilitychange',window.__msShopVisibilityHandler);
  }
 }
 
@@ -1160,6 +1172,6 @@ out.innerHTML='<div class="msg success"><h3>Commande '+esc(o.order_number)+'</h3
 }
 function closePanel(){panel.classList.remove('open');modal.classList.remove('productDetailModal');clearProductUrl();applyPageSeo()}function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 window.addEventListener('hashchange',render);window.copyProductLink=copyProductLink;window.quickOrder=quickOrder;window.quickVariantStock=quickVariantStock;window.submitQuickOrder=submitQuickOrder;window.openCart=openCart;window.closePanel=closePanel;window.add=add;window.addFromDetails=addFromDetails;window.selectProductImage=selectProductImage;window.setDetailColorImage=setDetailColorImage;window.removeCart=removeCart;window.checkout=checkout;window.sendOrder=sendOrder;window.filterCat=filterCat;window.shop=shop;
-save();render();load().catch(e=>{console.error('Moustapha Shop initialization failed:',e);const box=document.querySelector('#shopLoadNotice');if(box)box.innerHTML='<div class="msg danger"><b>Erreur de chargement de la boutique</b><p>'+esc(e?.message||String(e))+'</p><button class="btn" onclick="load()">Réessayer</button></div>';else app.innerHTML='<section class="section wrap"><div class="msg danger">Erreur de chargement : '+esc(e?.message||String(e))+'</div></section>';});
+save();render();load().catch(e=>{console.error('Moustapha Shop initialization failed:',e);const box=document.querySelector('#shopLoadNotice');if(box)box.innerHTML='<div class="msg danger"><b>Erreur de chargement de la boutique</b><p>'+esc(e?.message||String(e))+'</p><button class="btn" onclick="load()">Réessayer</button></div>';else app.innerHTML='<section class="section wrap"><div class="msg danger">Erreur de chargement : '+esc(e?.message||String(e))+'</div></section>';});startShopAutoRefresh();
 </script></body></html>
 
