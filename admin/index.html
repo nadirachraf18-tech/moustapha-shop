@@ -134,6 +134,19 @@ body{background:radial-gradient(ellipse at 0 0,#3a1a2b 0,transparent 32%),radial
       
       <div id="productsPage" class="hidden"><div class="eyebrow">Catalogue</div><div class="page-head"><div><h1>Gestion des produits</h1><p class="page-subtitle">Ajoutez, modifiez et organisez votre catalogue.</p></div><button id="addProduct">+ Ajouter produit</button></div><div class="toolbar"><span id="productsHint" class="muted"></span><div class="toolbar-controls"><div class="search-wrap"><input id="productSearch" placeholder="Rechercher un produit…" autocomplete="off"></div><select id="productFilter"><option value="all">Tous les statuts</option><option value="active">Actifs</option><option value="inactive">Masqués</option><option value="low">Stock faible</option></select></div></div><div class="table-wrap"><table><thead><tr><th>Produit</th><th>Prix</th><th>Stock</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="productRows"><tr><td colspan="5">Chargement…</td></tr></tbody></table></div></div>
       
+      <div id="ordersPage" class="hidden">
+        <div class="eyebrow">Ventes & clients</div>
+        <div class="page-head"><div><h1>Gestion des commandes</h1><p class="page-subtitle">Consultez les commandes, leurs articles et mettez à jour leur statut.</p></div><button class="secondary" id="refreshOrders">↻ Actualiser</button></div>
+        <div class="stats premium-stats">
+          <div class="stat"><small>Total commandes</small><strong id="ordersTotal">—</strong></div>
+          <div class="stat"><small>À traiter</small><strong id="ordersPending">—</strong></div>
+          <div class="stat"><small>Expédiées</small><strong id="ordersShipped">—</strong></div>
+          <div class="stat"><small>Livrées</small><strong id="ordersDelivered">—</strong></div>
+        </div>
+        <div class="toolbar"><span class="muted" id="ordersHint">Chargement…</span><div class="toolbar-controls" style="display:flex;gap:8px;min-width:min(100%,430px)"><input id="orderSearch" placeholder="N° commande, client ou téléphone"><select id="orderStatusFilter" style="max-width:180px"><option value="all">Tous les statuts</option><option value="pending">En attente</option><option value="confirmed">Confirmée</option><option value="preparing">Préparation</option><option value="shipped">Expédiée</option><option value="delivered">Livrée</option><option value="cancelled">Annulée</option></select></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Commande</th><th>Client</th><th>Ville</th><th>Total</th><th>Date</th><th>Statut</th></tr></thead><tbody id="orderRows"><tr><td colspan="6">Chargement…</td></tr></tbody></table></div>
+        <div id="orderDetail" class="dash-panel hidden" style="margin-top:16px"></div>
+      </div>
       <div id="securityPage" class="hidden"><h1>Sécurité</h1><p class="muted">Authentification indépendante par email et mot de passe. Les sessions expirent après 7 jours.</p><div class="notice">Ne partagez jamais la clé <b>ADMIN_BOOTSTRAP_SECRET</b>. Après la création du premier Super Admin, la route de configuration initiale se ferme automatiquement.</div></div>
       <div id="modulePlaceholderPage" class="hidden">
 <div class="eyebrow">Espace de gestion</div><div class="page-head"><div><h1 id="moduleTitle">Module</h1><p class="page-subtitle" id="moduleDescription">Gestion du magasin.</p></div></div>
@@ -207,13 +220,52 @@ function renderRecentOrders(rows){if(!rows.length){$("recentOrders").innerHTML='
 function renderTopProducts(rows){if(!rows.length){$("topProducts").innerHTML='<div class="empty-state">Pas encore de ventes livrées enregistrées.</div>';return;}const max=Math.max(1,...rows.map(r=>Number(r.units||0)));$("topProducts").innerHTML=rows.map(r=>'<div class="dash-item"><div class="dash-item-main"><b>'+esc(r.product_name)+'</b><small>'+Number(r.units||0)+' unité(s) livrée(s)</small></div><div class="mini-progress"><i style="width:'+(Number(r.units||0)/max*100)+'%"></i></div></div>').join("");}
 function renderStockAlerts(rows){if(!rows.length){$("stockAlerts").innerHTML='<div class="empty-state">Aucun produit actif avec stock faible.</div>';return;}$("stockAlerts").innerHTML=rows.map(p=>{const img=p.images?.[0];return '<div class="dash-item stock-item">'+(img?'<img src="'+esc(img)+'" alt="" loading="lazy">':'<span class="stock-placeholder">◇</span>')+'<div class="dash-item-main"><b>'+esc(p.name)+'</b><small>Stock : <strong>'+Number(p.stock||0)+'</strong></small></div></div>';}).join("");}
 async function loadProducts(){try{const d=await call("/admin/products");products=d.products||[];$("productCount").textContent=products.length;$("activeCount").textContent=products.filter(p=>p.is_active).length;$("lowStockCount").textContent=products.filter(p=>Number(p.stock||0)<=5).length;renderProducts();}catch(e){$("productRows").innerHTML='<tr><td colspan="5">'+esc(e.message)+'</td></tr>';}}
+ 
+ let ordersCache=[];
+ const orderStatusLabels={pending:"En attente",confirmed:"Confirmée",preparing:"Préparation",shipped:"Expédiée",delivered:"Livrée",cancelled:"Annulée"};
+ async function loadOrders(){
+   $("orderRows").innerHTML='<tr><td colspan="6">Chargement des commandes…</td></tr>';
+   try{
+     const d=await call("/admin/orders");ordersCache=d.orders||[];
+     const count=k=>ordersCache.filter(o=>o.status===k).length;
+     $("ordersTotal").textContent=ordersCache.length.toLocaleString("fr-FR");
+     $("ordersPending").textContent=(count("pending")+count("confirmed")+count("preparing")).toLocaleString("fr-FR");
+     $("ordersShipped").textContent=count("shipped").toLocaleString("fr-FR");
+     $("ordersDelivered").textContent=count("delivered").toLocaleString("fr-FR");
+     renderOrders();
+   }catch(e){$("orderRows").innerHTML='<tr><td colspan="6" class="error">'+esc(e.message)+'</td></tr>';$("ordersHint").textContent="Erreur de chargement";}
+ }
+ function renderOrders(){
+   const term=($("orderSearch").value||"").trim().toLowerCase(),filter=$("orderStatusFilter").value;
+   const rows=ordersCache.filter(o=>(filter==="all"||o.status===filter)&&[o.order_number,o.customer_name,o.phone,o.city].some(v=>String(v||"").toLowerCase().includes(term)));
+   $("ordersHint").textContent=rows.length+" / "+ordersCache.length+" commande(s)";
+   $("orderRows").innerHTML=rows.length?rows.map(o=>'<tr data-order="'+esc(o.id)+'"><td><b>#'+esc(o.order_number)+'</b><br><small>'+((o.items||[]).length)+' article(s)</small></td><td>'+esc(o.customer_name)+'<br><small>'+esc(o.phone)+'</small></td><td>'+esc(o.city)+'</td><td><b>'+Number(o.total||0).toLocaleString("fr-FR")+' DH</b></td><td>'+esc(o.created_at||"—")+'</td><td><select class="order-status-select" data-order-status="'+esc(o.id)+'" style="min-width:132px;padding:7px;font-size:11px">'+Object.entries(orderStatusLabels).map(([k,v])=>'<option value="'+k+'" '+(o.status===k?'selected':'')+'>'+v+'</option>').join("")+'</select></td></tr>').join(""):'<tr><td colspan="6" class="empty-state">Aucune commande correspondante.</td></tr>';
+ }
+ function showOrderDetail(o){
+   const items=o.items||[];
+   $("orderDetail").classList.remove("hidden");
+   $("orderDetail").innerHTML='<div class="page-head"><div><div class="eyebrow">Détail commande</div><h2 style="margin:4px 0">#'+esc(o.order_number)+'</h2><p class="page-subtitle">'+esc(o.customer_name)+' · '+esc(o.phone)+'</p></div><button id="closeOrderDetail" class="secondary">Fermer</button></div><div class="formgrid"><div class="field"><label>Adresse</label><b>'+esc(o.address)+'</b></div><div class="field"><label>Ville</label><b>'+esc(o.city)+'</b></div><div class="field"><label>Sous-total</label><b>'+Number(o.subtotal||0).toLocaleString("fr-FR")+' DH</b></div><div class="field"><label>Livraison</label><b>'+Number(o.shipping||0).toLocaleString("fr-FR")+' DH</b></div><div class="field wide"><label>Notes</label><span>'+esc(o.notes||"Aucune note")+'</span></div></div><div class="table-wrap"><table><thead><tr><th>Article</th><th>Taille</th><th>Couleur</th><th>Qté</th><th>Prix unitaire</th></tr></thead><tbody>'+ (items.length?items.map(i=>'<tr><td>'+esc(i.product_name)+'</td><td>'+esc(i.size||"—")+'</td><td>'+esc(i.color||"—")+'</td><td>'+Number(i.quantity||0)+'</td><td>'+Number(i.unit_price||0).toLocaleString("fr-FR")+' DH</td></tr>').join(""):'<tr><td colspan="5">Aucun article détaillé.</td></tr>')+'</tbody></table></div><p style="text-align:right;font-size:17px"><b>Total : '+Number(o.total||0).toLocaleString("fr-FR")+' DH</b></p>';
+   $("closeOrderDetail").onclick=()=>$("orderDetail").classList.add("hidden");
+ }
+ $("orderSearch").addEventListener("input",renderOrders);
+ $("orderStatusFilter").addEventListener("change",renderOrders);
+ $("refreshOrders").onclick=loadOrders;
+ $("orderRows").addEventListener("click",e=>{const tr=e.target.closest("tr[data-order]");if(!tr||e.target.matches("select"))return;const o=ordersCache.find(x=>x.id===tr.dataset.order);if(o)showOrderDetail(o);});
+ $("orderRows").addEventListener("change",async e=>{
+   const sel=e.target.closest("[data-order-status]");if(!sel)return;
+   const id=sel.dataset.orderStatus,next=sel.value,o=ordersCache.find(x=>x.id===id);if(!o)return;
+   const previous=o.status;sel.disabled=true;
+   try{await call("/admin/orders/"+encodeURIComponent(id)+"/status",{method:"PATCH",body:JSON.stringify({status:next})});o.status=next;await loadOrders();if(!$("orderDetail").classList.contains("hidden"))showOrderDetail(o);}
+   catch(err){sel.value=previous;alert("Impossible de modifier le statut : "+err.message);}
+   finally{sel.disabled=false;}
+ });
  async function loadCategories(){try{const d=await call("/admin/categories");categories=d.categories||[];const select=$("pCategory");const current=select.value;select.innerHTML='<option value="">Sans catégorie</option>'+categories.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join("");if(current)select.value=current;}catch(e){console.warn("Categories:",e.message);}}
  async function uploadProductImage(){const file=$("pImageFile").files[0];if(!file)return $("pImage").value.trim();const form=new FormData();form.append("file",file);const response=await fetch(endpoint("/admin/media"),{method:"POST",headers:token?{Authorization:"Bearer "+token}:{},body:form});const data=await response.json().catch(()=>({error:"Réponse serveur invalide"}));if(!response.ok)throw new Error(data.error||"Échec de l’envoi de l’image");return data.url;}
  function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
- const workingPages=["dashboard","products","security"];
+ const workingPages=["dashboard","products","orders","security"];
  const pageInfo={
  dashboard:["Dashboard","Vue générale de votre boutique · données réelles Cloudflare D1","ACTIF"],products:["Produits","Catalogue, prix, images, tailles et couleurs","ACTIF"],categories:["Catégories","Organisez les collections et catégories de la boutique","PHASE 3"],variants:["Tailles & Couleurs","Gérez les déclinaisons et les stocks par variante","PHASE 5"],stock:["Stock","Mouvements, inventaires et alertes de stock","PHASE 5"],orders:["Commandes","Suivi et gestion du cycle complet des commandes","PHASE 4"],customers:["Clients","Fichier clients et historique d'achat","PHASE 6"],promotions:["Promotions & Coupons","Codes promo et règles de réduction","PHASE 6"],delivery:["Livraison","Transporteurs, tarifs par ville et suivi colis","PHASE 7"],payments:["Paiements","Moyens de paiement et rapprochement","PHASE 7"],banners:["Bannières & Slider","Visuels et mises en avant de la boutique","PHASE 6"],reviews:["Avis Clients","Modération des avis et notes produits","PHASE 6"],content:["Pages & Contenu","Pages éditoriales et contenu du site","PHASE 6"],reports:["Rapports & Statistiques","Ventes, tendances et exports","PHASE 9"],notifications:["Notifications","Alertes opérationnelles et centre de notifications","PHASE 9"],activity:["Historique des activités","Journal des actions administrateurs","PHASE 9"],users:["Utilisateurs & Administrateurs","Comptes, rôles et autorisations","PHASE 8"],settings:["Paramètres","Configuration générale de la boutique","PHASE 8"],security:["Sécurité","Authentification et protection du compte","ACTIF"]};
- function openPage(key){document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x.dataset.page===key));workingPages.forEach(p=>$(p+"Page").classList.toggle("hidden",p!==key));const placeholder=$("modulePlaceholderPage"),isPlaceholder=!workingPages.includes(key);placeholder.classList.toggle("hidden",!isPlaceholder);if(isPlaceholder){const info=pageInfo[key]||["Module","Espace de gestion","À VENIR"];$("moduleTitle").textContent=info[0];$("moduleDescription").textContent=info[1];$("modulePhase").textContent=info[2];}if(key==="products")loadProducts();if(key==="dashboard")loadDashboard();}
+ function openPage(key){document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x.dataset.page===key));workingPages.forEach(p=>$(p+"Page").classList.toggle("hidden",p!==key));const placeholder=$("modulePlaceholderPage"),isPlaceholder=!workingPages.includes(key);placeholder.classList.toggle("hidden",!isPlaceholder);if(isPlaceholder){const info=pageInfo[key]||["Module","Espace de gestion","À VENIR"];$("moduleTitle").textContent=info[0];$("moduleDescription").textContent=info[1];$("modulePhase").textContent=info[2];}if(key==="products")loadProducts();if(key==="dashboard")loadDashboard();if(key==="orders")loadOrders();}
  document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>openPage(b.dataset.page));
  ["goProducts","viewProducts"].forEach(id=>$(id).onclick=()=>openPage("products"));
  $("productSearch").addEventListener("input",renderProducts);
