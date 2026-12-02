@@ -279,6 +279,46 @@ export default {
           if (!result.meta?.changes) return json({ error: "Commande introuvable" }, 404);
           return json({ ok: true, id: orderId, status });
         }
+        if (path === "/api/admin/categories" && request.method === "GET") {
+          const { results = [] } = await env.DB.prepare("SELECT id,name,sort_order,is_active,created_at FROM categories ORDER BY sort_order,name").all();
+          return json({ categories: results });
+        }
+        if (path === "/api/admin/categories" && request.method === "POST") {
+          const body = await request.json();
+          const name = String(body.name || "").trim();
+          if (!name || name.length > 100) return json({ error: "Nom de catégorie invalide" }, 400);
+          const id = crypto.randomUUID();
+          await env.DB.prepare("INSERT INTO categories (id,name,sort_order,is_active) VALUES (?,?,?,?)")
+            .bind(id,name,Number(body.sort_order)||0,body.is_active === false ? 0 : 1).run();
+          return json({ ok: true, id }, 201);
+        }
+        const categoryMatch = path.match(/^\/api\/admin\/categories\/([^/]+)$/);
+        if (categoryMatch && request.method === "PUT") {
+          const body = await request.json(), name = String(body.name || "").trim();
+          if (!name || name.length > 100) return json({ error: "Nom de catégorie invalide" }, 400);
+          const result = await env.DB.prepare("UPDATE categories SET name=?,sort_order=?,is_active=? WHERE id=?")
+            .bind(name,Number(body.sort_order)||0,body.is_active === false ? 0 : 1,decodeURIComponent(categoryMatch[1])).run();
+          if (!result.meta?.changes) return json({ error: "Catégorie introuvable" }, 404);
+          return json({ ok: true });
+        }
+        if (categoryMatch && request.method === "DELETE") {
+          const id = decodeURIComponent(categoryMatch[1]);
+          const used = await env.DB.prepare("SELECT COUNT(*) AS n FROM products WHERE category_id=?").bind(id).first();
+          if (Number(used?.n || 0) > 0) return json({ error: "Cette catégorie contient des produits. Désactivez-la ou changez leur catégorie." }, 409);
+          const result = await env.DB.prepare("DELETE FROM categories WHERE id=?").bind(id).run();
+          if (!result.meta?.changes) return json({ error: "Catégorie introuvable" }, 404);
+          return json({ ok: true });
+        }
+        if (path === "/api/admin/settings" && request.method === "PUT") {
+          const body = await request.json();
+          if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Paramètres invalides" }, 400);
+          const entries = Object.entries(body).filter(([key,value]) => /^[a-zA-Z0-9_]{1,80}$/.test(key) && value !== undefined && value !== null);
+          if (entries.length > 100) return json({ error: "Nombre de paramètres trop élevé" }, 400);
+          const statements = entries.map(([key,value]) => env.DB.prepare("INSERT INTO site_settings (key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value")
+            .bind(key,String(value)));
+          if (statements.length) await env.DB.batch(statements);
+          return json({ ok: true, saved: entries.length });
+        }
         if (path === "/api/admin/me" && request.method === "GET") {
           return json({ admin: { id: admin.id, email: admin.email, role: admin.role } });
         }
