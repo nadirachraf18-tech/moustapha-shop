@@ -730,12 +730,12 @@ body.dark-mode .themeToggle{background:#fff1a8;color:#382b16;border-color:#e5c66
 
 </style></head><body><noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1803473014277688&ev=PageView&noscript=1"/></noscript>
 <div class="top"><div class="wrap topbar"><div class="topitems"><div class="topitem"><span class="pink">♧</span> Livraison partout au Maroc</div><div class="topitem"><span class="pink">↻</span> Échange & retour facile</div><div class="topitem"><span class="pink">♡</span> Paiement à la livraison</div></div><div>Suivez-nous : Instagram · TikTok · Facebook</div></div></div>
-<header><div class="wrap bar"><a class="logo" href="#/"><img class="logoimg" src="./logo.svg?v=5" alt="Moustapha Shop" id="siteLogo"></a><div class="search"><input placeholder="Rechercher un produit..." oninput="searchProducts(this.value)"><button>⌕</button></div><div class="actions"><a class="action" href="#admin"><b>♙</b><span>Compte / Admin</span></a><div class="action"><b>♡</b><span>Favoris</span></div><button class="themeToggle" id="themeToggle" type="button" onclick="toggleSiteTheme()" aria-label="Changer le thème">🌙 <span>Mode nuit</span></button><button class="cartbtn" onclick="openCart()">🛒 <span id="count">0</span></button></div></div></header>
+<header><div class="wrap bar"><a class="logo" href="#/"><img class="logoimg" src="./logo.svg?v=5" alt="Moustapha Shop" id="siteLogo"></a><div class="search"><input placeholder="Rechercher un produit..." oninput="searchProducts(this.value)"><button>⌕</button></div><div class="actions"><a class="action" href="https://moustapha-shop-api.nadirachraf18.workers.dev/admin" target="_blank" rel="noopener"><b>♙</b><span>Compte / Admin</span></a><div class="action"><b>♡</b><span>Favoris</span></div><button class="themeToggle" id="themeToggle" type="button" onclick="toggleSiteTheme()" aria-label="Changer le thème">🌙 <span>Mode nuit</span></button><button class="cartbtn" onclick="openCart()">🛒 <span id="count">0</span></button></div></div></header>
 <div class="nav"><div class="wrap navin"><a href="#/" class="active">Accueil</a><a href="#shop">Nouveautés</a><a href="#shop">Promotions</a><a href="#contact">À propos</a><a href="#contact">Contact</a></div></div>
 <main id="app"></main>
 <footer class="siteFooter" id="siteFooter"><div class="wrap siteFooterInner"><div><b>MOUSTAPHA SHOP</b><div style="font-size:13px;color:#cdbfc7;margin-top:5px">Mode féminine · Livraison partout au Maroc</div></div><div style="display:flex;gap:18px;flex-wrap:wrap"><a href="/privacy-policy">Politique de confidentialité</a><a href="#contact">Contact</a><a href="#shop">Boutique</a></div><small style="color:#b9aab2">© 2026 Moustapha Shop. Tous droits réservés.</small></div></footer>
 <div class="panel" id="panel"><div class="modal" id="modal"></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+
 <script>
 
 function safeStorageGet(key,fallback=null){try{return window.localStorage.getItem(key)??fallback}catch(e){return fallback}}
@@ -754,7 +754,6 @@ window.toggleSiteTheme=toggleSiteTheme;
 setSiteTheme(safeStorageGet('ms_theme','light'));
 
 const MS_API='https://moustapha-shop-api.nadirachraf18.workers.dev';
-const SB_URL='https://hwjbfjvgiquflhbledzd.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh3amJmanZnaXF1ZmxoYmxlZHpkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAxMDk4NjEsImV4cCI6MjEwNTY4NTg2MX0.1rnHuutHVHRTSMfNTkcLuUhj-jUgicxgL2c9vf8oTU8';
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 const app=document.querySelector('#app'),panel=document.querySelector('#panel'),modal=document.querySelector('#modal'); let products=[],cats=[],settings={},cart=(()=>{try{return JSON.parse(safeStorageGet('ms_cart','[]'))}catch(e){return []}})();
 const setting=(k,f='')=>settings[k]??f;
@@ -795,50 +794,31 @@ async function load(forceRefresh=false){
    return;
   }
  }
- const restSelect=async(table,query)=>{
-  const response=await fetch(SB_URL+'/rest/v1/'+table+'?'+query,{method:'GET',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,Accept:'application/json'},cache:'default'});
-  if(!response.ok)throw new Error(table+' HTTP '+response.status+': '+(await response.text()).slice(0,240));
-  return response.json();
- };
  try{
-  let source='Cloudflare D1';
-  try{
-   const api='https://moustapha-shop-api.nadirachraf18.workers.dev/api';
-   const [cr,pr,sr]=await Promise.all([
-    fetch(api+'/categories',{cache:'no-store'}),
-    fetch(api+'/products',{cache:'no-store'}),
-    fetch(api+'/settings',{cache:'no-store'})
-   ]);
-   if(!cr.ok||!pr.ok||!sr.ok)throw new Error('Cloudflare API HTTP '+[cr.status,pr.status,sr.status].join('/'));
-   const [cd,pd,sd]=await Promise.all([cr.json(),pr.json(),sr.json()]);
-   if(!Array.isArray(cd.categories)||!Array.isArray(pd.products)||!sd.settings||!pd.products.length)throw new Error('Cloudflare API returned incomplete shop data');
-   cats=cd.categories;products=pd.products;settings=sd.settings;
-  }catch(apiError){
-   source='Supabase fallback';
-   console.warn('Cloudflare API unavailable; using Supabase temporarily:',apiError);
-   const [c,p,settingsRows]=await Promise.all([
-    restSelect('categories','select=*&is_active=eq.true&order=sort_order.asc'),
-    restSelect('products','select=*&is_active=eq.true&order=created_at.desc'),
-    restSelect('site_settings','select=key,value')
-   ]);
-   cats=Array.isArray(c)?c:[];products=Array.isArray(p)?p:[];
-   settings=Object.fromEntries((Array.isArray(settingsRows)?settingsRows:[]).map(x=>[x.key,x.value]));
-  }
-  if(!cats.length&&!products.length)throw new Error('Aucune donnée active trouvée dans Cloudflare ou Supabase.');
+  const api=MS_API+'/api';
+  const [cr,pr,sr]=await Promise.all([
+   fetch(api+'/categories',{cache:'no-store'}),
+   fetch(api+'/products',{cache:'no-store'}),
+   fetch(api+'/settings',{cache:'no-store'})
+  ]);
+  if(!cr.ok||!pr.ok||!sr.ok)throw new Error('Cloudflare API HTTP '+[cr.status,pr.status,sr.status].join('/'));
+  const [cd,pd,sd]=await Promise.all([cr.json(),pr.json(),sr.json()]);
+  if(!Array.isArray(cd.categories)||!Array.isArray(pd.products)||!sd.settings)throw new Error('Cloudflare API returned incomplete shop data');
+  cats=cd.categories;products=pd.products;settings=sd.settings;
+  if(!cats.length&&!products.length)throw new Error('Aucune donnée active trouvée dans Cloudflare D1.');
   writeShopCache();
   window.__shopLoadErrors=null;
   renderShopData();
-  console.info('Moustapha Shop refreshed from '+source,{categories:cats.length,products:products.length});
+  console.info('Moustapha Shop refreshed from Cloudflare D1',{categories:cats.length,products:products.length});
  }catch(e){
-  console.error('Moustapha Shop REST loading failed:',e);
+  console.error('Moustapha Shop Cloudflare loading failed:',e);
   window.__shopLoadErrors={message:e.message};
   if(cached){
-   showShopCacheNotice('Affichage des données enregistrées sur cet appareil. Synchronisation temporairement indisponible.');
-   console.warn('Using previously saved shop data because Supabase is unavailable.');
+   showShopCacheNotice('Affichage des données enregistrées sur cet appareil. Synchronisation Cloudflare temporairement indisponible.');
    return;
   }
   const box=document.querySelector('#shopLoadNotice');
-  if(box)box.innerHTML='<div class="msg danger"><b>تعذر تحميل بيانات المتجر.</b><p style="margin:6px 0">'+esc(e.message)+'</p><button class="btn" onclick="load(true)">إعادة المحاولة</button></div>';
+  if(box)box.innerHTML='<div class="msg danger"><b>تعذر تحميل بيانات المتجر من Cloudflare.</b><p style="margin:6px 0">'+esc(e.message)+'</p><button class="btn" onclick="load(true)">إعادة المحاولة</button></div>';
   else app.innerHTML='<section class="section wrap"><div class="msg danger">'+esc(e.message)+'<br><button class="btn" onclick="load(true)">Réessayer</button></div></section>';
  }
 }
@@ -862,14 +842,14 @@ function privacyPolicy(){
   <section class="privacySection" id="paiement-livraison"><h2>6. Informations de paiement et de livraison</h2><p>Le site affiche le paiement à la livraison. Le code du parcours de commande examiné ne présente pas de formulaire de paiement par carte bancaire et ne collecte pas de numéro de carte bancaire ou de code de sécurité bancaire.</p><p>Les informations d'identité, de téléphone et d'adresse sont utilisées pour préparer et remettre la commande. Elles peuvent être communiquées au livreur ou au prestataire de livraison concerné dans la mesure nécessaire à la livraison. Aucun nom de transporteur ni système externe de suivi de livraison n'a été identifié dans le code examiné.</p></section>
   <section class="privacySection" id="cookies"><h2>7. Cookies et technologies de stockage</h2><p>À la date de cette vérification, le code du site examiné n'utilise pas de cookie de suivi identifié. Il utilise le stockage local du navigateur (<i>localStorage</i>) pour mémoriser le panier, les favoris, les produits récemment consultés et le choix du thème clair ou sombre.</p><p>Ces éléments sont enregistrés sur votre appareil et peuvent être supprimés depuis les paramètres de votre navigateur. Leur suppression peut réinitialiser votre panier, vos favoris ou vos préférences. Les fournisseurs d'hébergement et les services externes peuvent, de leur côté, utiliser leurs propres technologies techniques ; leurs politiques respectives s'appliquent à ces services.</p></section>
   <section class="privacySection" id="publicite"><h2>8. Publicité et marketing</h2><p>Aucun Meta Pixel, Google Analytics, Google Ads tag ou Pinterest Tag n'a été repéré dans le code source consulté pour cette version du site. Le site contient une balise de vérification de propriété de domaine Pinterest ; cette balise sert à vérifier le domaine et ne constitue pas, à elle seule, un pixel publicitaire ou un outil de mesure d'audience.</p><p>Si des outils publicitaires ou analytiques sont ajoutés ultérieurement, cette politique devra être mise à jour et les mécanismes d'information et de consentement requis devront être mis en place avant leur activation, le cas échéant.</p></section>
-  <section class="privacySection" id="stockage-securite"><h2>9. Stockage et sécurité des données</h2><p>Les données de commande sont enregistrées dans la base de données Supabase utilisée par le site. Le projet Supabase consulté indique une région d'hébergement <b>eu-central-1</b> (Union européenne). Les fichiers médias du catalogue sont également servis depuis le stockage Supabase.</p><p>Nous appliquons des contrôles d'accès et des règles de sécurité au niveau de la base de données. Toutefois, aucun système ne peut être présenté comme absolument sûr ; nous ne faisons pas ici de promesse de chiffrement spécifique ou de suppression automatique qui n'a pas été vérifiée.</p></section>
-  <section class="privacySection" id="tiers"><h2>10. Services tiers utilisés</h2><ul><li><b>Supabase :</b> base de données, authentification de l'espace d'administration et stockage des médias du site.</li><li><b>Vercel :</b> hébergement et mise en ligne du site web.</li><li><b>WhatsApp / Meta :</b> communication avec la boutique et ouverture des conversations de commande.</li><li><b>jsDelivr :</b> distribution de la bibliothèque JavaScript Supabase chargée par le navigateur.</li></ul><p>Ces prestataires traitent certaines informations techniques ou données nécessaires à leurs fonctions respectives, selon leurs propres conditions et politiques. La liste sera actualisée si d'autres prestataires sont intégrés.</p></section>
+  <section class="privacySection" id="stockage-securite"><h2>9. Stockage et sécurité des données</h2><p>Les données de commande et du catalogue sont enregistrées dans Cloudflare D1. Les fichiers médias sont servis depuis les espaces de stockage configurés pour la boutique sur Cloudflare.</p><p>Nous appliquons des contrôles d'accès et des règles de sécurité au niveau de la base de données. Toutefois, aucun système ne peut être présenté comme absolument sûr ; nous ne faisons pas ici de promesse de chiffrement spécifique ou de suppression automatique qui n'a pas été vérifiée.</p></section>
+  <section class="privacySection" id="tiers"><h2>10. Services tiers utilisés</h2><ul><li><b>Cloudflare :</b> API, base de données D1, authentification de l'administration et services de stockage configurés pour la boutique.</li><li><b>Hébergeur du site :</b> distribution de la boutique en ligne.</li><li><b>WhatsApp / Meta :</b> communication avec la boutique et ouverture des conversations de commande.</li></ul><p>Ces prestataires traitent certaines informations techniques ou données nécessaires à leurs fonctions respectives, selon leurs propres conditions et politiques. La liste sera actualisée si d'autres prestataires sont intégrés.</p></section>
   <section class="privacySection" id="conservation"><h2>11. Durée de conservation</h2><p>Les informations sont conservées pendant la durée nécessaire au traitement des demandes et commandes, au suivi après-vente et au respect des obligations légales ou comptables applicables. La durée opérationnelle exacte de conservation et la procédure de suppression doivent être définies par l'exploitant de Moustapha Shop.</p><p>Nous ne prétendons pas que les données sont automatiquement supprimées après une durée déterminée. Vous pouvez nous contacter pour demander des informations sur la conservation de vos données.</p></section>
   <section class="privacySection" id="droits"><h2>12. Vos droits en matière de confidentialité</h2><p>Conformément à la loi marocaine n° 09-08, sous réserve des conditions et limites prévues par la loi, vous pouvez notamment demander des informations sur le traitement de vos données, accéder aux données vous concernant et demander leur rectification lorsqu'elles sont inexactes ou incomplètes. Vous pouvez également exercer les droits d'opposition prévus par la loi, notamment dans les cas où le traitement n'est pas fondé sur une obligation légale ou contractuelle.</p><p>Pour exercer vos droits, contactez Moustapha Shop en indiquant votre nom, un moyen de vous répondre et la nature de votre demande. Une vérification raisonnable de votre identité pourra être demandée. Si vous estimez que vos droits ne sont pas respectés, vous pouvez contacter la Commission Nationale de contrôle de la protection des Données à caractère Personnel (CNDP).</p><p>La CNDP publie les informations officielles sur la loi 09-08, les droits des personnes, les formalités de déclaration et les transferts à l'étranger : <a href="https://www.cndp.ma/textes-et-lois/" target="_blank" rel="noopener">Textes et lois</a> · <a href="https://www.cndp.ma/faq/" target="_blank" rel="noopener">FAQ de la CNDP</a>.</p></section>
   <section class="privacySection" id="enfants"><h2>13. Confidentialité des enfants</h2><p>La boutique s'adresse à une clientèle générale et n'est pas conçue pour solliciter directement des données personnelles auprès d'enfants. Si un parent ou représentant légal estime qu'un enfant nous a communiqué des informations personnelles sans son accord, il peut nous contacter afin que la situation soit examinée.</p></section>
   <section class="privacySection" id="mises-a-jour"><h2>14. Mises à jour de cette politique</h2><p>Cette politique peut être modifiée lorsque le fonctionnement du site, les services utilisés ou les règles applicables évoluent. La date de dernière mise à jour figurant en haut de cette page sera actualisée lors d'une modification.</p></section>
   <section class="privacySection" id="contact-confidentialite"><h2>15. Contact et responsable du traitement</h2><p>Pour toute question relative à cette politique ou pour exercer vos droits, vous pouvez contacter Moustapha Shop :</p><div class="privacyContact"><b>Moustapha Shop</b><p>WhatsApp / Téléphone : <a href="https://wa.me/212664624776" target="_blank" rel="noopener">+212 664 624 776</a><br>Adresse de contact affichée sur le site : Casablanca, Hay El Hassani, Rue 80<br>Adresse e-mail : <b>[À compléter par l'exploitant]</b><br>Identité juridique du responsable du traitement : <b>[À compléter]</b></p></div></section>
-  <div class="privacyNotice"><b>Information importante :</b> Moustapha Shop doit vérifier les formalités applicables auprès de la CNDP, notamment la déclaration ou l'autorisation du traitement et les conditions de transfert de données à l'étranger lorsque celles-ci sont requises. L'hébergement Supabase actuellement configuré est situé dans l'Union européenne. Cette politique ne remplace pas un avis juridique ni les démarches réglementaires éventuellement nécessaires.</div>
+  <div class="privacyNotice"><b>Information importante :</b> Moustapha Shop doit vérifier les formalités applicables auprès de la CNDP, notamment la déclaration ou l'autorisation du traitement et les conditions de transfert de données à l'étranger lorsque celles-ci sont requises. Les données opérationnelles du site sont traitées par les services Cloudflare configurés pour la boutique. Cette politique ne remplace pas un avis juridique ni les démarches réglementaires éventuellement nécessaires.</div>
   <p style="font-size:13px;color:#8a7d85">Retour à la <a href="#/" style="color:#c51d68;text-decoration:underline">page d'accueil</a>.</p>
  </article>`;
 }
@@ -905,7 +885,7 @@ function applyProductSeo(p){
  msSetMeta('meta[name="twitter:card"]','name','summary_large_image');msSetMeta('meta[name="twitter:title"]','name',title);msSetMeta('meta[name="twitter:description"]','name',description);msSetMeta('meta[name="twitter:image"]','name',image);
  msSetSchema({"@context":"https://schema.org","@type":"Product","name":p.name||'Produit Moustapha Shop',"description":description,"image":(p.images||[]).filter(Boolean),"brand":{"@type":"Brand","name":"Moustapha Shop"},"offers":{"@type":"Offer","url":url,"priceCurrency":"MAD","price":Number(p.price||0).toFixed(2),"availability":available?"https://schema.org/InStock":"https://schema.org/OutOfStock","itemCondition":"https://schema.org/NewCondition"}});
 }
-function render(){const path=location.pathname.replace(/\/+$/,'')||'/';const hash=location.hash||'#/';applyPageSeo();const footer=document.getElementById('siteFooter');if(footer)footer.style.display=(hash==='#admin'||hash.startsWith('#admin/'))?'none':'block';if(path==='/privacy-policy'){privacyPolicy();return}if(hash==='#admin/settings'||hash==='#admin/promotions'||hash==='#admin/banners'||hash==='#admin/content')return adminSettings();if(hash==='#admin/stock')return adminStock();if(hash==='#admin/clients')return adminClients();if(hash==='#admin/products')return adminProducts();if(hash==='#admin/categories')return adminCategories();if(hash==='#admin/orders')return adminOrders();if(hash==='#admin'||hash.startsWith('#admin/'))return admin();if(hash==='#shop')return shop();if(hash==='#contact')return contact();if(hash==='#track')return trackOrder();home()}
+function render(){const path=location.pathname.replace(/\/+$/,'')||'/';const hash=location.hash||'#/';applyPageSeo();const footer=document.getElementById('siteFooter');if(footer)footer.style.display=(hash==='#admin'||hash.startsWith('#admin/'))?'none':'block';if(path==='/privacy-policy'){privacyPolicy();return}if(hash==='#admin'||hash.startsWith('#admin/')){location.replace(MS_API.replace('/api','')+'/admin');return;}if(hash==='#shop')return shop();if(hash==='#contact')return contact();if(hash==='#track')return trackOrder();home()}
 function bindHeroVideos(list){
 const video=document.querySelector('#heroProductVideo');if(!video)return;
 let index=0;
