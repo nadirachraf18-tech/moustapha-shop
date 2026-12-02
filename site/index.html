@@ -753,6 +753,7 @@ function toggleSiteTheme(){
 window.toggleSiteTheme=toggleSiteTheme;
 setSiteTheme(safeStorageGet('ms_theme','light'));
 
+const MS_API='https://moustapha-shop-api.nadirachraf18.workers.dev';
 const SB_URL='https://hwjbfjvgiquflhbledzd.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh3amJmanZnaXF1ZmxoYmxlZHpkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAxMDk4NjEsImV4cCI6MjEwNTY4NTg2MX0.1rnHuutHVHRTSMfNTkcLuUhj-jUgicxgL2c9vf8oTU8';
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 const app=document.querySelector('#app'),panel=document.querySelector('#panel'),modal=document.querySelector('#modal'); let products=[],cats=[],settings={},cart=(()=>{try{return JSON.parse(safeStorageGet('ms_cart','[]'))}catch(e){return []}})();
@@ -1036,8 +1037,7 @@ for(const row of rows){
 }
 const btn=document.querySelector('#quickSubmit');if(btn){btn.disabled=true;btn.textContent='Enregistrement…'}
 try{
-const {data,error}=await sb.rpc('create_order',{p_name:name,p_phone:phone,p_city:city,p_address:address,p_notes:note||null,p_items:items});
-if(error)throw error;
+const response=await fetch(MS_API+'/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone,city,address,notes:note||null,items})});const data=await response.json();if(!response.ok)throw new Error(data.error||'Impossible d’enregistrer la commande.');
 const orderNumber=data.order_number,photo=(p.images||[])[0]||'';
 const itemLines=selected.map((v,i)=>'Article '+(i+1)+(v.size?' · Taille: '+v.size:'')+(v.color?' · Couleur: '+v.color:'')).join('\n');
 const waText='Bonjour Moustapha Shop\n\nCommande #'+orderNumber+'\n\nProduit: '+p.name+'\nQuantite: '+selected.length+'\n'+itemLines+(photo?'\n\nPhoto du produit:\n'+photo:'')+'\n\nNom: '+name+'\nTelephone: '+phone+'\nVille: '+city+'\nAdresse: '+address+(note?'\nNote: '+note:'')+'\n\nTotal: '+money(data.total);
@@ -1163,7 +1163,7 @@ async function sendOrder(){
 const name=document.querySelector('#n').value.trim(),phone=document.querySelector('#p').value.trim(),city=document.querySelector('#c').value.trim(),address=document.querySelector('#a').value.trim(),note=document.querySelector('#note').value.trim();
 if(!name||!phone||!city||!address)return alert('Veuillez remplir les champs obligatoires.');
 const items=cart.map(x=>({product_id:x.id,quantity:x.qty,size:x.size||null,color:x.color||null}));
-try{const {data,error}=await sb.rpc('create_order',{p_name:name,p_phone:phone,p_city:city,p_address:address,p_notes:note||null,p_items:items});if(error)throw error;
+try{const response=await fetch(MS_API+'/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone,city,address,notes:note||null,items})});const data=await response.json();if(!response.ok)throw new Error(data.error||'Impossible d’enregistrer la commande.');
 const orderNumber=data.order_number;const lines=cart.map(x=>{const p=products.find(p=>p.id===x.id);const colorPhoto=(p?.color_images||{})[x.color],photo=(Array.isArray(colorPhoto)?colorPhoto[0]:colorPhoto)||p?.images?.[0]||'';return '• '+(p?.name||'Produit')+' × '+x.qty+(x.size?' | Taille: '+x.size:'')+(x.color?' | Couleur: '+x.color:'')+(photo?'\n  📸 Photo: '+photo:'')}).join('\n');
 const waText='Bonjour Moustapha Shop 👋\n\nNouvelle commande #'+orderNumber+'\n\n'+lines+'\n\nNom: '+name+'\nTéléphone: '+phone+'\nVille: '+city+'\nAdresse: '+address+(note?'\nNote: '+note:'')+'\n\nTotal: '+money(data.total);
 cart=[];save();const waUrl='https://wa.me/212612203744?text='+encodeURIComponent(waText);modal.innerHTML='<div class="msg success"><h2>Commande enregistrée ✅</h2><p>La commande <b>'+esc(orderNumber)+'</b> est prête.</p><p>Ouverture de WhatsApp…</p></div>';setTimeout(()=>{window.location.href=waUrl},350)}catch(e){alert(e.message||e)}}function contact(){app.innerHTML='<section class="section wrap"><h1>Contact</h1><p class="muted">Casablanca, Hay El Hassani, Rue 80</p><p><a class="btn" href="https://wa.me/212664624776" target="_blank">WhatsApp</a> <a class="btn dark" href="tel:+212664624776">+212 664-624776</a></p><p class="muted">Livraison Casablanca : 20 DH · Hors Casablanca : 35 DH</p></section>'}
@@ -1173,10 +1173,9 @@ async function lookupOrder(){
 const number=document.querySelector('#trackNumber')?.value.trim(),phone=document.querySelector('#trackPhone')?.value.trim(),out=document.querySelector('#trackResult');
 if(!number||!phone){alert('Veuillez remplir les deux champs.');return}
 out.innerHTML='<p class="muted">Recherche…</p>';
-const {data,error}=await sb.rpc('track_public_order',{p_order_number:number,p_phone:phone});
-if(error){out.innerHTML='<p class="danger">Impossible de consulter la commande. Réessayez plus tard.</p>';return}
-if(!data?.length){out.innerHTML='<p class="danger">Aucune commande trouvée. Vérifiez le numéro et le téléphone.</p>';return}
-const o=data[0],labels={pending:'En attente',confirmed:'Confirmée',preparing:'En préparation',shipped:'Expédiée',delivered:'Livrée',cancelled:'Annulée'};
+let payload;try{const response=await fetch(MS_API+'/api/orders/track?order_number='+encodeURIComponent(number)+'&phone='+encodeURIComponent(phone));payload=await response.json();if(!response.ok)throw new Error('tracking failed')}catch(e){out.innerHTML='<p class="danger">Impossible de consulter la commande. Réessayez plus tard.</p>';return}
+if(!payload?.order){out.innerHTML='<p class="danger">Aucune commande trouvée. Vérifiez le numéro et le téléphone.</p>';return}
+const o=payload.order,labels={pending:'En attente',confirmed:'Confirmée',preparing:'En préparation',shipped:'Expédiée',delivered:'Livrée',cancelled:'Annulée'};
 out.innerHTML='<div class="msg success"><h3>Commande '+esc(o.order_number)+'</h3><p><b>Statut :</b> '+esc(labels[o.status]||o.status)+'</p><p><b>Client :</b> '+esc(o.customer_name||'')+'</p><p><b>Ville :</b> '+esc(o.city||'')+'</p><p><b>Date :</b> '+new Date(o.created_at).toLocaleString('fr-MA')+'</p></div>';
 }
 async function adminProducts(){
