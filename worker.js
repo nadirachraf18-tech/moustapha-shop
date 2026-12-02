@@ -271,7 +271,7 @@ export default {
           for (const item of items) { if (!grouped.has(item.order_id)) grouped.set(item.order_id, []); grouped.get(item.order_id).push(item); }
           return json({ orders: orders.map(o => ({ ...o, items: grouped.get(o.id) || [] })) });
         }
-        const statusMatch = path.match(/^\\/api\\/admin\\/orders\\/([^/]+)\\/status$/);
+        const statusMatch = path.match(/^\/api\/admin\/orders\/([^/]+)\/status$/);
         if (statusMatch && request.method === "PATCH") {
           const orderId = decodeURIComponent(statusMatch[1]), body = await request.json(), status = String(body.status || "");
           if (!["pending","confirmed","preparing","shipped","delivered","cancelled"].includes(status)) return json({ error: "Statut invalide" }, 400);
