@@ -355,11 +355,12 @@ export default {
               .bind(delta,productId,delta);
           }
           const movementId = crypto.randomUUID();
-          const results = await env.DB.batch([
-            update,
-            env.DB.prepare("INSERT INTO stock_movements (id,product_id,variant_key,delta,previous_stock,new_stock,reason,created_by) SELECT ?,?,?,?,?,?,?,? WHERE changes()=1")
-              .bind(movementId,productId,variantKey,delta,previous,next,reason,admin.id)
-          ]);
+          const movementInsert = variantKey
+            ? env.DB.prepare("INSERT INTO stock_movements (id,product_id,variant_key,delta,previous_stock,new_stock,reason,created_by) SELECT ?,p.id,?,?,CAST(json_extract(p.variant_stock,?) AS INTEGER)-?,CAST(json_extract(p.variant_stock,?) AS INTEGER),?,?,? FROM products p WHERE p.id=? AND changes()=1")
+                .bind(movementId,productId,variantKey,delta,'$."' + variantKey.replace(/\\/g,"\\\\").replace(/"/g,'\\"') + '"',delta,'$."' + variantKey.replace(/\\/g,"\\\\").replace(/"/g,'\\"') + '"',reason,admin.id,productId)
+            : env.DB.prepare("INSERT INTO stock_movements (id,product_id,variant_key,delta,previous_stock,new_stock,reason,created_by) SELECT ?,p.id,NULL,?,p.stock-?,p.stock,?,?,? FROM products p WHERE p.id=? AND changes()=1")
+                .bind(movementId,delta,delta,reason,admin.id,productId);
+          const results = await env.DB.batch([update,movementInsert]);
           if (!Number(results?.[0]?.meta?.changes||0)) return json({error:"تبدل المخزون بالتزامن أو الكمية غير كافية. عاود حدّث الصفحة."},409);
           return json({ok:true,movement_id:movementId,previous_stock:previous,new_stock:next});
         }
