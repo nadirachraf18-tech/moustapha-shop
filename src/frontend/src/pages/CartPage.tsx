@@ -45,8 +45,14 @@ export function CartPage() {
   }
 
   function handleConfirm() {
-    if (!customer || !settings) return;
-    const link = buildWhatsappOrderLink(settings, {
+    if (!customer) return;
+    // Keep checkout available if the store settings service is temporarily unavailable.
+    // This fallback matches the WhatsApp number configured in Cloudflare D1.
+    const orderSettings = settings ?? {
+      whatsappNumber: "+212612203744",
+      shopName: "MOUSTAPHA SHOP",
+    };
+    const link = buildWhatsappOrderLink(orderSettings, {
       lines,
       subtotal,
       customerName: customer.name,
