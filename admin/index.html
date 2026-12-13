@@ -76,7 +76,7 @@ td{font-size:13px}tr:last-child td{border-bottom:0}tbody tr:hover{background:#ff
     <p id="authMessage" class="muted"></p>
   </section>
   <section id="appView" class="layout hidden">
-    <aside class="panel side"><div><div class="side-title">Menu principal</div><div class="nav"><button class="active" data-page="dashboard"><span class="nav-icon">▦</span>Dashboard</button><button data-page="products"><span class="nav-icon">◇</span>Produits</button><button data-page="security"><span class="nav-icon">⌑</span>Sécurité</button></div></div></aside>
+    <aside class="panel side"><div><div class="side-title">Menu principal</div><div class="nav"><button class="active" data-page="dashboard"><span class="nav-icon">▦</span>Dashboard</button><button data-page="products"><span class="nav-icon">◇</span>Produits</button><button data-page="categories"><span class="nav-icon">▤</span>Catégories</button><button data-page="security"><span class="nav-icon">⌑</span>Sécurité</button></div></div></aside>
     <main class="panel content">
       <div id="dashboardPage">
         <div class="page-head"><div><div class="eyebrow">Vue d'ensemble</div><h1>Bonjour, bienvenue 👋</h1><p class="page-subtitle">Voici l'état actuel de votre boutique Moustapha Shop.</p></div><button id="goProducts">+ Nouveau produit</button></div>
@@ -90,6 +90,18 @@ td{font-size:13px}tr:last-child td{border-bottom:0}tbody tr:hover{background:#ff
       </div>
       
       <div id="productsPage" class="hidden"><div class="eyebrow">Catalogue</div><div class="page-head"><div><h1>Gestion des produits</h1><p class="page-subtitle">Ajoutez, modifiez et organisez votre catalogue.</p></div><button id="addProduct">+ Ajouter produit</button></div><div class="toolbar"><span id="productsHint" class="muted"></span><div class="toolbar-controls"><div class="search-wrap"><input id="productSearch" placeholder="Rechercher un produit…" autocomplete="off"></div><select id="productFilter"><option value="all">Tous les statuts</option><option value="active">Actifs</option><option value="inactive">Masqués</option><option value="low">Stock faible</option></select></div></div><div class="table-wrap"><table><thead><tr><th>Produit</th><th>Prix</th><th>Stock</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="productRows"><tr><td colspan="5">Chargement…</td></tr></tbody></table></div></div>
+      
+      <div id="categoriesPage" class="hidden">
+        <div class="eyebrow">Catalogue</div>
+        <div class="page-head"><div><h1>Gestion des catégories</h1><p class="page-subtitle">Ajoutez, renommez et organisez les catégories de la boutique.</p></div></div>
+        <form id="categoryForm" class="toolbar" style="justify-content:flex-start;flex-wrap:wrap">
+          <div style="flex:1;min-width:220px"><label for="categoryName">Nom de la catégorie</label><input id="categoryName" maxlength="100" required placeholder="Ex. Robes, Ensembles, Accessoires"></div>
+          <div style="width:130px"><label for="categorySort">Ordre</label><input id="categorySort" type="number" value="0"></div>
+          <button type="submit" id="saveCategory">+ Ajouter catégorie</button>
+        </form>
+        <p id="categoryMessage" class="muted" role="status"></p>
+        <div class="table-wrap"><table><thead><tr><th>Catégorie</th><th>Ordre</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="categoryRows"><tr><td colspan="4">Chargement…</td></tr></tbody></table></div>
+      </div>
       
       <div id="securityPage" class="hidden"><h1>Sécurité</h1><p class="muted">Authentification indépendante par email et mot de passe. Les sessions expirent après 7 jours.</p><div class="notice">Ne partagez jamais la clé <b>ADMIN_BOOTSTRAP_SECRET</b>. Après la création du premier Super Admin, la route de configuration initiale se ferme automatiquement.</div></div>
     </main>
@@ -155,9 +167,35 @@ td{font-size:13px}tr:last-child td{border-bottom:0}tbody tr:hover{background:#ff
  }
  async function loadProducts(){try{const d=await call("/admin/products");products=d.products||[];$("productCount").textContent=products.length;$("activeCount").textContent=products.filter(p=>p.is_active).length;$("lowStockCount").textContent=products.filter(p=>Number(p.stock||0)<=5).length;renderProducts();}catch(e){$("productRows").innerHTML='<tr><td colspan="5">'+esc(e.message)+'</td></tr>';}}
  async function loadCategories(){try{const d=await call("/admin/categories");categories=d.categories||[];const select=$("pCategory");const current=select.value;select.innerHTML='<option value="">Sans catégorie</option>'+categories.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join("");if(current)select.value=current;}catch(e){console.warn("Categories:",e.message);}}
+ async function renderCategories(){
+   const rows=[...categories].sort((a,b)=>Number(a.sort_order||0)-Number(b.sort_order||0)||String(a.name).localeCompare(String(b.name)));
+   $("categoryRows").innerHTML=rows.map(c=>'<tr><td><b>'+esc(c.name)+'</b></td><td>'+Number(c.sort_order||0)+'</td><td><span class="status-pill '+(c.is_active?'':'off')+'">'+(c.is_active?'Active':'Désactivée')+'</span></td><td><div class="actions"><button class="secondary" data-category-edit="'+esc(c.id)+'">Modifier</button><button class="danger" data-category-delete="'+esc(c.id)+'">Supprimer</button></div></td></tr>').join("")||'<tr><td colspan="4"><div class="empty-state">Aucune catégorie. Ajoutez votre première catégorie.</div></td></tr>';
+ }
+ async function loadCategories(){
+   try{
+     const d=await call("/admin/categories");categories=d.categories||[];
+     const select=$("pCategory"),current=select.value;
+     select.innerHTML='<option value="">Sans catégorie</option>'+categories.filter(c=>c.is_active).map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join("");
+     if(current)select.value=current;
+     renderCategories();
+   }catch(e){$("categoryRows").innerHTML='<tr><td colspan="4">'+esc(e.message)+'</td></tr>';$("categoryMessage").textContent=e.message;}
+ }
+ $("categoryForm").onsubmit=async e=>{
+   e.preventDefault();const name=$("categoryName").value.trim(),sort_order=Number($("categorySort").value)||0;
+   if(!name)return;const b=$("saveCategory");b.disabled=true;
+   try{await call("/admin/categories",{method:"POST",body:JSON.stringify({name,sort_order,is_active:true})});$("categoryName").value="";$("categorySort").value="0";$("categoryMessage").textContent="Catégorie ajoutée avec succès.";await loadCategories();}
+   catch(err){$("categoryMessage").textContent=err.message;}
+   finally{b.disabled=false;}
+ };
+ $("categoryRows").onclick=async e=>{
+   const edit=e.target.closest("[data-category-edit]")?.dataset.categoryEdit;
+   const del=e.target.closest("[data-category-delete]")?.dataset.categoryDelete;
+   if(edit){const c=categories.find(x=>String(x.id)===String(edit));if(!c)return;const name=prompt("Nouveau nom de la catégorie :",c.name);if(name===null)return;const clean=name.trim();if(!clean)return alert("Le nom est obligatoire.");const order=prompt("Ordre d'affichage :",String(c.sort_order||0));if(order===null)return;try{await call("/admin/categories/"+encodeURIComponent(c.id),{method:"PUT",body:JSON.stringify({name:clean,sort_order:Number(order)||0,is_active:!!c.is_active})});$("categoryMessage").textContent="Catégorie modifiée.";await loadCategories();}catch(err){alert(err.message);}}
+   if(del){const c=categories.find(x=>String(x.id)===String(del));if(!c||!confirm("Supprimer la catégorie « "+c.name+" » ? Les catégories liées à des produits ne peuvent pas être supprimées."))return;try{await call("/admin/categories/"+encodeURIComponent(c.id),{method:"DELETE"});$("categoryMessage").textContent="Catégorie supprimée.";await loadCategories();}catch(err){$("categoryMessage").textContent=err.message;alert(err.message);}}
+ };
  async function uploadProductImage(){const file=$("pImageFile").files[0];if(!file)return $("pImage").value.trim();const form=new FormData();form.append("file",file);const response=await fetch(endpoint("/admin/media"),{method:"POST",headers:token?{Authorization:"Bearer "+token}:{},body:form});const data=await response.json().catch(()=>({error:"Réponse serveur invalide"}));if(!response.ok)throw new Error(data.error||"Échec de l’envoi de l’image");return data.url;}
  function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
- document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x===b));["dashboard","products","security"].forEach(p=>$ (p+"Page").classList.toggle("hidden",p!==b.dataset.page));if(b.dataset.page==="products")loadProducts();});
+ document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x===b));["dashboard","products","categories","security"].forEach(p=>$ (p+"Page").classList.toggle("hidden",p!==b.dataset.page));if(b.dataset.page==="products")loadProducts();if(b.dataset.page==="categories")loadCategories();});
  ["goProducts","viewProducts"].forEach(id=>$(id).onclick=()=>{document.querySelector('[data-page="products"]').click();});
  $("productSearch").addEventListener("input",renderProducts);
  $("productFilter").addEventListener("change",renderProducts);
