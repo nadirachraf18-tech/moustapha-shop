@@ -730,12 +730,12 @@ body.dark-mode .themeToggle{background:#fff1a8;color:#382b16;border-color:#e5c66
 
 </style></head><body><noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1891584638682054&ev=PageView&noscript=1"/></noscript>
 <div class="top"><div class="wrap topbar"><div class="topitems"><div class="topitem"><span class="pink">♧</span> Livraison partout au Maroc</div><div class="topitem"><span class="pink">↻</span> Échange & retour facile</div><div class="topitem"><span class="pink">♡</span> Paiement à la livraison</div></div><div>Suivez-nous : Instagram · TikTok · Facebook</div></div></div>
-<header><div class="wrap bar"><a class="logo" href="#/"><img class="logoimg" src="./logo.svg?v=5" alt="Moustapha Shop" id="siteLogo"></a><div class="search"><input placeholder="Rechercher un produit..." oninput="searchProducts(this.value)"><button>⌕</button></div><div class="actions"><a class="action" href="#admin"><b>♙</b><span>Compte / Admin</span></a><div class="action"><b>♡</b><span>Favoris</span></div><button class="themeToggle" id="themeToggle" type="button" onclick="toggleSiteTheme()" aria-label="Changer le thème">🌙 <span>Mode nuit</span></button><button class="cartbtn" onclick="openCart()">🛒 <span id="count">0</span></button></div></div></header>
+<header><div class="wrap bar"><a class="logo" href="#/"><img class="logoimg" src="./logo.svg?v=5" alt="Moustapha Shop" id="siteLogo"></a><div class="search"><input placeholder="Rechercher un produit..." oninput="searchProducts(this.value)"><button>⌕</button></div><div class="actions"><a class="action" href="https://moustapha-shop-api.nadirachraf18.workers.dev/admin" target="_blank" rel="noopener"><b>♙</b><span>Compte / Admin</span></a><div class="action"><b>♡</b><span>Favoris</span></div><button class="themeToggle" id="themeToggle" type="button" onclick="toggleSiteTheme()" aria-label="Changer le thème">🌙 <span>Mode nuit</span></button><button class="cartbtn" onclick="openCart()">🛒 <span id="count">0</span></button></div></div></header>
 <div class="nav"><div class="wrap navin"><a href="#/" class="active">Accueil</a><a href="#shop">Nouveautés</a><a href="#shop">Promotions</a><a href="#contact">À propos</a><a href="#contact">Contact</a></div></div>
 <main id="app"></main>
 <footer class="siteFooter" id="siteFooter"><div class="wrap siteFooterInner"><div><b>MOUSTAPHA SHOP</b><div style="font-size:13px;color:#cdbfc7;margin-top:5px">Mode féminine · Livraison partout au Maroc</div></div><div style="display:flex;gap:18px;flex-wrap:wrap"><a href="/privacy-policy">Politique de confidentialité</a><a href="#contact">Contact</a><a href="#shop">Boutique</a></div><small style="color:#b9aab2">© 2026 Moustapha Shop. Tous droits réservés.</small></div></footer>
 <div class="panel" id="panel"><div class="modal" id="modal"></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+
 <script>
 
 function safeStorageGet(key,fallback=null){try{return window.localStorage.getItem(key)??fallback}catch(e){return fallback}}
@@ -753,8 +753,8 @@ function toggleSiteTheme(){
 window.toggleSiteTheme=toggleSiteTheme;
 setSiteTheme(safeStorageGet('ms_theme','light'));
 
-const SB_URL='https://hwjbfjvgiquflhbledzd.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh3amJmanZnaXF1ZmxoYmxlZHpkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAxMDk4NjEsImV4cCI6MjEwNTY4NTg2MX0.1rnHuutHVHRTSMfNTkcLuUhj-jUgicxgL2c9vf8oTU8';
-const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+const MS_API='https://moustapha-shop-api.nadirachraf18.workers.dev';
+
 const app=document.querySelector('#app'),panel=document.querySelector('#panel'),modal=document.querySelector('#modal'); let products=[],cats=[],settings={},cart=(()=>{try{return JSON.parse(safeStorageGet('ms_cart','[]'))}catch(e){return []}})();
 const setting=(k,f='')=>settings[k]??f;
 function applyTheme(){let old=document.querySelector('#dynamicTheme');if(old)old.remove();const pink=setting('primary_color','#ed2870'),gold=setting('accent_color','#d4af37');const st=document.createElement('style');st.id='dynamicTheme';st.textContent=`.navin a:hover,.navin a.active,.heroBtn,.btn:not(.dark),.search button,.cartbtn{background:${pink}!important}.price{color:${pink}!important}.pink,.service i{color:${pink}!important}.chip{background:${pink}12!important;border-color:${pink}55!important;color:${pink}!important}.hero:after{background:radial-gradient(circle at 50% 40%,${pink}aa,transparent 48%),linear-gradient(120deg,transparent,${gold}55)!important}.logoimg{filter:drop-shadow(0 0 10px ${pink}22)}`;document.head.appendChild(st);}
@@ -790,38 +790,48 @@ async function load(forceRefresh=false){
   window.__shopLoadErrors=null;
   renderShopData();
   if(!forceRefresh&&cacheAge<SHOP_CACHE_TTL){
-   console.info('Moustapha Shop: loaded from local cache',{categories:cats.length,products:products.length,cacheAgeMinutes:Math.round(cacheAge/60000)});
-   return;
+   console.info('Moustapha Shop: showing cached data while refreshing Cloudflare',{categories:cats.length,products:products.length,cacheAgeMinutes:Math.round(cacheAge/60000)});
   }
  }
- const restSelect=async(table,query)=>{
-  const response=await fetch(SB_URL+'/rest/v1/'+table+'?'+query,{method:'GET',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,Accept:'application/json'},cache:'default'});
-  if(!response.ok)throw new Error(table+' HTTP '+response.status+': '+(await response.text()).slice(0,240));
-  return response.json();
- };
  try{
-  const [c,p,settingsRows]=await Promise.all([
-   restSelect('categories','select=*&is_active=eq.true&order=sort_order.asc'),
-   restSelect('products','select=*&is_active=eq.true&order=created_at.desc'),
-   restSelect('site_settings','select=key,value')
+  const api=MS_API+'/api';
+  const [cr,pr,sr]=await Promise.all([
+   fetch(api+'/categories',{cache:'no-store'}),
+   fetch(api+'/products',{cache:'no-store'}),
+   fetch(api+'/settings',{cache:'no-store'})
   ]);
-  cats=Array.isArray(c)?c:[];products=Array.isArray(p)?p:[];settings=Object.fromEntries((Array.isArray(settingsRows)?settingsRows:[]).map(x=>[x.key,x.value]));
+  if(!cr.ok||!pr.ok||!sr.ok)throw new Error('Cloudflare API HTTP '+[cr.status,pr.status,sr.status].join('/'));
+  const [cd,pd,sd]=await Promise.all([cr.json(),pr.json(),sr.json()]);
+  if(!Array.isArray(cd.categories)||!Array.isArray(pd.products)||!sd.settings)throw new Error('Cloudflare API returned incomplete shop data');
+  const nextCats=cd.categories,nextProducts=pd.products,nextSettings=sd.settings;
+  if(!nextCats.length&&!nextProducts.length)throw new Error('Aucune donnée active trouvée dans Cloudflare D1.');
+  const changed=JSON.stringify([cats,products,settings])!==JSON.stringify([nextCats,nextProducts,nextSettings]);
+  cats=nextCats;products=nextProducts;settings=nextSettings;
   writeShopCache();
   window.__shopLoadErrors=null;
-  renderShopData();
-  console.info('Moustapha Shop refreshed from Supabase',{categories:cats.length,products:products.length});
-  if(!cats.length&&!products.length)throw new Error('Supabase connected but returned no active categories or products.');
+  if(changed||!cached)renderShopData();
+  console.info('Moustapha Shop synchronized from Cloudflare D1',{categories:cats.length,products:products.length,changed});
  }catch(e){
-  console.error('Moustapha Shop REST loading failed:',e);
+  console.error('Moustapha Shop Cloudflare loading failed:',e);
   window.__shopLoadErrors={message:e.message};
   if(cached){
-   showShopCacheNotice('Affichage des données enregistrées sur cet appareil. Synchronisation temporairement indisponible.');
-   console.warn('Using previously saved shop data because Supabase is unavailable.');
+   showShopCacheNotice('Affichage des données enregistrées sur cet appareil. Synchronisation Cloudflare temporairement indisponible.');
    return;
   }
   const box=document.querySelector('#shopLoadNotice');
-  if(box)box.innerHTML='<div class="msg danger"><b>تعذر تحميل بيانات المتجر.</b><p style="margin:6px 0">'+esc(e.message)+'</p><button class="btn" onclick="load(true)">إعادة المحاولة</button></div>';
+  if(box)box.innerHTML='<div class="msg danger"><b>تعذر تحميل بيانات المتجر من Cloudflare.</b><p style="margin:6px 0">'+esc(e.message)+'</p><button class="btn" onclick="load(true)">إعادة المحاولة</button></div>';
   else app.innerHTML='<section class="section wrap"><div class="msg danger">'+esc(e.message)+'<br><button class="btn" onclick="load(true)">Réessayer</button></div></section>';
+ }
+}
+
+function startShopAutoRefresh(){
+ if(window.__msShopRefreshTimer)clearInterval(window.__msShopRefreshTimer);
+ window.__msShopRefreshTimer=setInterval(()=>{
+  if(document.visibilityState==='visible')load(true);
+ },60000);
+ if(!window.__msShopVisibilityHandler){
+  window.__msShopVisibilityHandler=()=>{if(document.visibilityState==='visible')load(true)};
+  document.addEventListener('visibilitychange',window.__msShopVisibilityHandler);
  }
 }
 
@@ -838,20 +848,20 @@ function privacyPolicy(){
   <p class="privacyIntro">La présente politique explique quelles informations peuvent être collectées, pourquoi elles sont utilisées et avec quels prestataires elles peuvent être traitées. Elle concerne le site <b>www.moustapha.shop</b> et les commandes prises en charge par Moustapha Shop au Maroc.</p>
   <section class="privacySection" id="introduction"><h2>1. Introduction</h2><p>Moustapha Shop est une boutique en ligne de mode féminine et de vêtements. Pour les besoins de cette politique, le responsable du traitement est la personne ou l'entité qui exploite Moustapha Shop. Son identité juridique complète doit être renseignée dans les coordonnées ci-dessous.</p><p>Les traitements décrits sont réalisés dans le cadre de la gestion de la boutique, des demandes des clientes et de l'exécution des commandes. La présente politique est une information destinée aux clientes ; elle ne constitue pas, à elle seule, une garantie de conformité juridique à toutes les obligations applicables.</p></section>
   <section class="privacySection" id="collecte"><h2>2. Informations personnelles que nous collectons</h2><p>Selon la manière dont vous utilisez le site ou nous contactez, nous pouvons recevoir :</p><ul><li>votre nom et prénom ;</li><li>votre numéro de téléphone ;</li><li>votre ville et votre adresse de livraison ;</li><li>les produits choisis, leurs tailles et couleurs, les quantités et le contenu de votre commande ;</li><li>les notes ou précisions que vous choisissez de nous communiquer ;</li><li>les échanges que vous nous adressez via WhatsApp.</li></ul><p>Lors de la navigation, le navigateur peut également conserver localement certaines préférences et informations fonctionnelles, notamment le contenu du panier, les favoris, les produits récemment consultés et le thème d'affichage. Le code actuellement examiné utilise le stockage local du navigateur pour ces fonctions.</p></section>
-  <section class="privacySection" id="utilisation"><h2>3. Comment nous utilisons ces informations</h2><p>Les informations sont utilisées pour répondre à vos demandes, préparer et confirmer les commandes, vérifier les produits et variantes sélectionnés, gérer le stock, calculer le total et les frais de livraison, organiser la remise au livreur, vous contacter au sujet de votre commande et traiter les demandes après-vente.</p><p>Nous pouvons également utiliser les informations nécessaires à la gestion interne des commandes, à la prévention des erreurs ou abus et au respect d'obligations légales. Le site utilise le Meta Pixel afin de mesurer les interactions avec la boutique et l'efficacité des publicités Meta. Des événements liés à la navigation et au parcours de commande peuvent être transmis à Meta, conformément aux paramètres et règles applicables.</p></section>
+  <section class="privacySection" id="utilisation"><h2>3. Comment nous utilisons ces informations</h2><p>Les informations sont utilisées pour répondre à vos demandes, préparer et confirmer les commandes, vérifier les produits et variantes sélectionnés, gérer le stock, calculer le total et les frais de livraison, organiser la remise au livreur, vous contacter au sujet de votre commande et traiter les demandes après-vente.</p><p>Nous pouvons également utiliser les informations nécessaires à la gestion interne des commandes, à la prévention des erreurs ou abus et au respect d'obligations légales. Nous ne décrivons pas ici d'utilisation publicitaire fondée sur un pixel de suivi, car aucun pixel Meta, Google Analytics ou Pinterest Tag n'a été identifié dans le code du site examiné à la date de mise à jour.</p></section>
   <section class="privacySection" id="commandes-site"><h2>4. Commandes passées directement sur le site</h2><p>Pour enregistrer une commande, le formulaire du site demande notamment le nom, le téléphone, la ville et l'adresse de livraison. La commande comprend aussi les références des produits, les quantités et, le cas échéant, la taille, la couleur et une note.</p><p>Ces informations sont transmises à la base de données du site afin d'enregistrer la commande, de gérer les articles et le stock et de permettre à Moustapha Shop de préparer la livraison. Le site enregistre la commande puis ouvre WhatsApp avec un récapitulatif prérempli afin de faciliter la confirmation avec la boutique.</p><p>Les champs nécessaires à la livraison et au traitement de la commande doivent être fournis pour que nous puissions l'exécuter. Une information facultative, telle qu'une note complémentaire, n'est pas indispensable à la validation.</p></section>
   <section class="privacySection" id="commandes-whatsapp"><h2>5. Commandes et demandes via WhatsApp</h2><p>Vous pouvez également contacter Moustapha Shop directement sur WhatsApp pour poser une question ou communiquer les informations nécessaires à une commande. Nous utilisons les informations que vous choisissez de partager pour répondre, confirmer les détails et organiser le traitement de votre demande.</p><p>Lorsque vous utilisez WhatsApp, vos échanges sont également soumis aux conditions et pratiques de confidentialité de WhatsApp/Meta. WhatsApp est un service tiers indépendant ; nous vous invitons à consulter sa politique de confidentialité avant de l'utiliser. Les messages reçus par WhatsApp peuvent contenir des coordonnées, une adresse et des détails de commande.</p><p>Le site utilise actuellement un lien WhatsApp vers le numéro de la boutique et peut y transmettre un texte récapitulatif de commande après son enregistrement sur le site.</p></section>
   <section class="privacySection" id="paiement-livraison"><h2>6. Informations de paiement et de livraison</h2><p>Le site affiche le paiement à la livraison. Le code du parcours de commande examiné ne présente pas de formulaire de paiement par carte bancaire et ne collecte pas de numéro de carte bancaire ou de code de sécurité bancaire.</p><p>Les informations d'identité, de téléphone et d'adresse sont utilisées pour préparer et remettre la commande. Elles peuvent être communiquées au livreur ou au prestataire de livraison concerné dans la mesure nécessaire à la livraison. Aucun nom de transporteur ni système externe de suivi de livraison n'a été identifié dans le code examiné.</p></section>
   <section class="privacySection" id="cookies"><h2>7. Cookies et technologies de stockage</h2><p>À la date de cette vérification, le code du site examiné n'utilise pas de cookie de suivi identifié. Il utilise le stockage local du navigateur (<i>localStorage</i>) pour mémoriser le panier, les favoris, les produits récemment consultés et le choix du thème clair ou sombre.</p><p>Ces éléments sont enregistrés sur votre appareil et peuvent être supprimés depuis les paramètres de votre navigateur. Leur suppression peut réinitialiser votre panier, vos favoris ou vos préférences. Les fournisseurs d'hébergement et les services externes peuvent, de leur côté, utiliser leurs propres technologies techniques ; leurs politiques respectives s'appliquent à ces services.</p></section>
-  <section class="privacySection" id="publicite"><h2>8. Publicité et marketing</h2><p>Le site utilise le Meta Pixel (identifiant 1891584638682054) pour mesurer les visites et les interactions avec les produits, le panier et le parcours de commande, et pour améliorer les campagnes publicitaires sur Facebook et Instagram. Ces événements peuvent être transmis à Meta. Les mécanismes d'information et de consentement requis seront appliqués lorsque la réglementation l'exige. La balise Pinterest présente sur le site sert uniquement à vérifier la propriété du domaine et ne constitue pas, à elle seule, un pixel publicitaire.</p></section>
-  <section class="privacySection" id="stockage-securite"><h2>9. Stockage et sécurité des données</h2><p>Les données de commande sont enregistrées dans la base de données Supabase utilisée par le site. Le projet Supabase consulté indique une région d'hébergement <b>eu-central-1</b> (Union européenne). Les fichiers médias du catalogue sont également servis depuis le stockage Supabase.</p><p>Nous appliquons des contrôles d'accès et des règles de sécurité au niveau de la base de données. Toutefois, aucun système ne peut être présenté comme absolument sûr ; nous ne faisons pas ici de promesse de chiffrement spécifique ou de suppression automatique qui n'a pas été vérifiée.</p></section>
-  <section class="privacySection" id="tiers"><h2>10. Services tiers utilisés</h2><ul><li><b>Supabase :</b> base de données, authentification de l'espace d'administration et stockage des médias du site.</li><li><b>Vercel :</b> hébergement et mise en ligne du site web.</li><li><b>WhatsApp / Meta :</b> communication avec la boutique et ouverture des conversations de commande.</li><li><b>jsDelivr :</b> distribution de la bibliothèque JavaScript Supabase chargée par le navigateur.</li></ul><p>Ces prestataires traitent certaines informations techniques ou données nécessaires à leurs fonctions respectives, selon leurs propres conditions et politiques. La liste sera actualisée si d'autres prestataires sont intégrés.</p></section>
+  <section class="privacySection" id="publicite"><h2>8. Publicité et marketing</h2><p>Le site utilise le Meta Pixel (identifiant 1891584638682054) pour mesurer les visites et certaines interactions avec les produits et le parcours de commande, et pour améliorer les campagnes publicitaires sur Facebook et Instagram. Ces événements peuvent être transmis à Meta. Les mécanismes d'information et de consentement requis seront appliqués lorsque la réglementation l'exige. La balise Pinterest présente sur le site sert à vérifier la propriété du domaine et ne constitue pas, à elle seule, un pixel publicitaire.</p><p>Si des outils publicitaires ou analytiques sont ajoutés ultérieurement, cette politique devra être mise à jour et les mécanismes d'information et de consentement requis devront être mis en place avant leur activation, le cas échéant.</p></section>
+  <section class="privacySection" id="stockage-securite"><h2>9. Stockage et sécurité des données</h2><p>Les données de commande et du catalogue sont enregistrées dans Cloudflare D1. Les fichiers médias du catalogue sont stockés dans Cloudflare R2 et servis par l'API Cloudflare de la boutique.</p><p>Nous appliquons des contrôles d'accès et des règles de sécurité au niveau de la base de données. Toutefois, aucun système ne peut être présenté comme absolument sûr ; nous ne faisons pas ici de promesse de chiffrement spécifique ou de suppression automatique qui n'a pas été vérifiée.</p></section>
+  <section class="privacySection" id="tiers"><h2>10. Services tiers utilisés</h2><ul><li><b>Cloudflare :</b> API, base de données D1, authentification de l'administration et services de stockage configurés pour la boutique.</li><li><b>Hébergeur du site :</b> distribution de la boutique en ligne.</li><li><b>WhatsApp / Meta :</b> communication avec la boutique et ouverture des conversations de commande.</li></ul><p>Ces prestataires traitent certaines informations techniques ou données nécessaires à leurs fonctions respectives, selon leurs propres conditions et politiques. La liste sera actualisée si d'autres prestataires sont intégrés.</p></section>
   <section class="privacySection" id="conservation"><h2>11. Durée de conservation</h2><p>Les informations sont conservées pendant la durée nécessaire au traitement des demandes et commandes, au suivi après-vente et au respect des obligations légales ou comptables applicables. La durée opérationnelle exacte de conservation et la procédure de suppression doivent être définies par l'exploitant de Moustapha Shop.</p><p>Nous ne prétendons pas que les données sont automatiquement supprimées après une durée déterminée. Vous pouvez nous contacter pour demander des informations sur la conservation de vos données.</p></section>
   <section class="privacySection" id="droits"><h2>12. Vos droits en matière de confidentialité</h2><p>Conformément à la loi marocaine n° 09-08, sous réserve des conditions et limites prévues par la loi, vous pouvez notamment demander des informations sur le traitement de vos données, accéder aux données vous concernant et demander leur rectification lorsqu'elles sont inexactes ou incomplètes. Vous pouvez également exercer les droits d'opposition prévus par la loi, notamment dans les cas où le traitement n'est pas fondé sur une obligation légale ou contractuelle.</p><p>Pour exercer vos droits, contactez Moustapha Shop en indiquant votre nom, un moyen de vous répondre et la nature de votre demande. Une vérification raisonnable de votre identité pourra être demandée. Si vous estimez que vos droits ne sont pas respectés, vous pouvez contacter la Commission Nationale de contrôle de la protection des Données à caractère Personnel (CNDP).</p><p>La CNDP publie les informations officielles sur la loi 09-08, les droits des personnes, les formalités de déclaration et les transferts à l'étranger : <a href="https://www.cndp.ma/textes-et-lois/" target="_blank" rel="noopener">Textes et lois</a> · <a href="https://www.cndp.ma/faq/" target="_blank" rel="noopener">FAQ de la CNDP</a>.</p></section>
   <section class="privacySection" id="enfants"><h2>13. Confidentialité des enfants</h2><p>La boutique s'adresse à une clientèle générale et n'est pas conçue pour solliciter directement des données personnelles auprès d'enfants. Si un parent ou représentant légal estime qu'un enfant nous a communiqué des informations personnelles sans son accord, il peut nous contacter afin que la situation soit examinée.</p></section>
   <section class="privacySection" id="mises-a-jour"><h2>14. Mises à jour de cette politique</h2><p>Cette politique peut être modifiée lorsque le fonctionnement du site, les services utilisés ou les règles applicables évoluent. La date de dernière mise à jour figurant en haut de cette page sera actualisée lors d'une modification.</p></section>
   <section class="privacySection" id="contact-confidentialite"><h2>15. Contact et responsable du traitement</h2><p>Pour toute question relative à cette politique ou pour exercer vos droits, vous pouvez contacter Moustapha Shop :</p><div class="privacyContact"><b>Moustapha Shop</b><p>WhatsApp / Téléphone : <a href="https://wa.me/212664624776" target="_blank" rel="noopener">+212 664 624 776</a><br>Adresse de contact affichée sur le site : Casablanca, Hay El Hassani, Rue 80<br>Adresse e-mail : <b>[À compléter par l'exploitant]</b><br>Identité juridique du responsable du traitement : <b>[À compléter]</b></p></div></section>
-  <div class="privacyNotice"><b>Information importante :</b> Moustapha Shop doit vérifier les formalités applicables auprès de la CNDP, notamment la déclaration ou l'autorisation du traitement et les conditions de transfert de données à l'étranger lorsque celles-ci sont requises. L'hébergement Supabase actuellement configuré est situé dans l'Union européenne. Cette politique ne remplace pas un avis juridique ni les démarches réglementaires éventuellement nécessaires.</div>
+  <div class="privacyNotice"><b>Information importante :</b> Moustapha Shop doit vérifier les formalités applicables auprès de la CNDP, notamment la déclaration ou l'autorisation du traitement et les conditions de transfert de données à l'étranger lorsque celles-ci sont requises. Les données opérationnelles du site sont traitées par les services Cloudflare configurés pour la boutique. Cette politique ne remplace pas un avis juridique ni les démarches réglementaires éventuellement nécessaires.</div>
   <p style="font-size:13px;color:#8a7d85">Retour à la <a href="#/" style="color:#c51d68;text-decoration:underline">page d'accueil</a>.</p>
  </article>`;
 }
@@ -887,7 +897,7 @@ function applyProductSeo(p){
  msSetMeta('meta[name="twitter:card"]','name','summary_large_image');msSetMeta('meta[name="twitter:title"]','name',title);msSetMeta('meta[name="twitter:description"]','name',description);msSetMeta('meta[name="twitter:image"]','name',image);
  msSetSchema({"@context":"https://schema.org","@type":"Product","name":p.name||'Produit Moustapha Shop',"description":description,"image":(p.images||[]).filter(Boolean),"brand":{"@type":"Brand","name":"Moustapha Shop"},"offers":{"@type":"Offer","url":url,"priceCurrency":"MAD","price":Number(p.price||0).toFixed(2),"availability":available?"https://schema.org/InStock":"https://schema.org/OutOfStock","itemCondition":"https://schema.org/NewCondition"}});
 }
-function render(){const path=location.pathname.replace(/\/+$/,'')||'/';const hash=location.hash||'#/';applyPageSeo();const footer=document.getElementById('siteFooter');if(footer)footer.style.display=(hash==='#admin'||hash.startsWith('#admin/'))?'none':'block';if(path==='/privacy-policy'){privacyPolicy();return}if(hash==='#admin/settings'||hash==='#admin/promotions'||hash==='#admin/banners'||hash==='#admin/content')return adminSettings();if(hash==='#admin/stock')return adminStock();if(hash==='#admin/clients')return adminClients();if(hash==='#admin/products')return adminProducts();if(hash==='#admin/categories')return adminCategories();if(hash==='#admin/orders')return adminOrders();if(hash==='#admin'||hash.startsWith('#admin/'))return admin();if(hash==='#shop')return shop();if(hash==='#contact')return contact();if(hash==='#track')return trackOrder();home()}
+function render(){const path=location.pathname.replace(/\/+$/,'')||'/';const hash=location.hash||'#/';applyPageSeo();const footer=document.getElementById('siteFooter');if(footer)footer.style.display=(hash==='#admin'||hash.startsWith('#admin/'))?'none':'block';if(path==='/privacy-policy'){privacyPolicy();return}if(hash==='#admin'||hash.startsWith('#admin/')){location.replace(MS_API.replace('/api','')+'/admin');return;}if(hash==='#shop')return shop();if(hash==='#contact')return contact();if(hash==='#track')return trackOrder();home()}
 function bindHeroVideos(list){
 const video=document.querySelector('#heroProductVideo');if(!video)return;
 let index=0;
@@ -1019,9 +1029,7 @@ for(const row of rows){
 }
 const btn=document.querySelector('#quickSubmit');if(btn){btn.disabled=true;btn.textContent='Enregistrement…'}
 try{
-const {data,error}=await sb.rpc('create_order',{p_name:name,p_phone:phone,p_city:city,p_address:address,p_notes:note||null,p_items:items});
-if(error)throw error;
-if(typeof window.fbq==='function')window.fbq('track','Contact',{content_ids:[String(p.id)],value:Number(data.total)||0,currency:'MAD',num_items:selected.length});
+const response=await fetch(MS_API+'/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone,city,address,notes:note||null,items})});const data=await response.json();if(!response.ok)throw new Error(data.error||'Impossible d’enregistrer la commande.');
 const orderNumber=data.order_number,photo=(p.images||[])[0]||'';
 const itemLines=selected.map((v,i)=>'Article '+(i+1)+(v.size?' · Taille: '+v.size:'')+(v.color?' · Couleur: '+v.color:'')).join('\n');
 const waText='Bonjour Moustapha Shop\n\nCommande #'+orderNumber+'\n\nProduit: '+p.name+'\nQuantite: '+selected.length+'\n'+itemLines+(photo?'\n\nPhoto du produit:\n'+photo:'')+'\n\nNom: '+name+'\nTelephone: '+phone+'\nVille: '+city+'\nAdresse: '+address+(note?'\nNote: '+note:'')+'\n\nTotal: '+money(data.total);
@@ -1067,7 +1075,7 @@ function productColorDot(color){
  return known[c]||'#b9a6af';
 }
 function productDetails(id){
- const p=products.find(x=>x.id===id);if(!p)return;rememberViewed(id);setProductUrl(id);if(typeof window.fbq==='function')window.fbq('track','ViewContent',{content_ids:[String(p.id)],content_name:p.name,content_type:'product',value:Number(p.price)||0,currency:'MAD'});
+ const p=products.find(x=>x.id===id);if(!p)return;rememberViewed(id);setProductUrl(id);
  const colors=(p.colors||[]),sizes=(p.sizes||[]);
  const colorButtons=colors.length?'<div class="detailOptionBlock"><b>Couleur : <span id="selectedColorLabel" class="muted">Choisir une couleur</span></b><div class="detailSwatches">'+colors.map(v=>'<button type="button" class="detailSwatch" data-color="'+esc(v)+'" aria-label="'+esc(v)+'" title="'+esc(v)+'" onclick="chooseDetailColor(&quot;'+p.id+'&quot;,&quot;'+esc(v)+'&quot;)"><span style="background:'+productColorDot(v)+'"></span><small>'+esc(v)+'</small>'+(colorOutOfStock(p,v)?'<em>Épuisé</em>':'')+'</button>').join('')+'</div><input type="hidden" id="detail_color" value=""></div>':'';
  const sizeButtons=sizes.length?'<div class="detailOptionBlock"><b>Taille</b><div class="detailSizes">'+sizes.map(v=>'<button type="button" class="detailSize" data-size="'+esc(v)+'" onclick="chooseDetailSize(&quot;'+p.id+'&quot;,&quot;'+esc(v)+'&quot;)">'+esc(v)+'</button>').join('')+'</div><select id="detail_size" class="detailSizeValue" aria-label="Taille"><option value="">Choisir</option>'+sizes.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('')+'</select><button type="button" class="chip" onclick="showSizeGuide()">Guide des tailles</button></div>':'';
@@ -1118,7 +1126,7 @@ if(btn)btn.disabled=productOutOfStock(p)||(ready&&stock<=0);
 function setDetailColorImage(id,color){const p=products.find(x=>x.id===id);if(!p)return;const url=(p.color_images||{})[color]||p.images?.[0];const main=document.querySelector('#productMainImage');if(url&&main){main.src=url;document.querySelectorAll('.productThumb').forEach(x=>x.style.borderColor='#eee')} }
 function filterCat(id){const list=products.filter(p=>p.category_id===id);const g=document.querySelector('#grid,#homegrid');if(g)g.innerHTML=cards(list)}
 function searchProducts(q){q=q.toLowerCase();const list=products.filter(p=>(p.name||'').toLowerCase().includes(q)||(p.description||'').toLowerCase().includes(q));const g=document.querySelector('#grid,#homegrid');if(g)g.innerHTML=cards(list)}
-function add(id,size=null,color=null){const p=products.find(x=>x.id===id);if(!p)return;if((p.sizes||[]).length&&!size)return alert('Veuillez choisir la taille.');if((p.colors||[]).length&&!color)return alert('Veuillez choisir la couleur.');const key=id+'|'+(size||'')+'|'+(color||''),variantKey=(color||'')+'|'+(size||''),has=p.variant_stock&&Object.keys(p.variant_stock).length,available=has?Number(p.variant_stock[variantKey]||0):Number(p.stock||0),x=cart.find(x=>x.key===key);if((x?.qty||0)>=available)return alert(available<=0?'Cette variante est épuisée.':'Stock insuffisant');if(x)x.qty++;else cart.push({key,id,qty:1,size:size||null,color:color||null});if(typeof window.fbq==='function')window.fbq('track','AddToCart',{content_ids:[String(p.id)],content_name:p.name,content_type:'product',value:Number(p.price)||0,currency:'MAD',num_items:1});save();alert('Produit ajouté au panier.')}
+function add(id,size=null,color=null){const p=products.find(x=>x.id===id);if(!p)return;if((p.sizes||[]).length&&!size)return alert('Veuillez choisir la taille.');if((p.colors||[]).length&&!color)return alert('Veuillez choisir la couleur.');const key=id+'|'+(size||'')+'|'+(color||''),variantKey=(color||'')+'|'+(size||''),has=p.variant_stock&&Object.keys(p.variant_stock).length,available=has?Number(p.variant_stock[variantKey]||0):Number(p.stock||0),x=cart.find(x=>x.key===key);if((x?.qty||0)>=available)return alert(available<=0?'Cette variante est épuisée.':'Stock insuffisant');if(x)x.qty++;else cart.push({key,id,qty:1,size:size||null,color:color||null});save();alert('Produit ajouté au panier.')}
 function save(){safeStorageSet('ms_cart',JSON.stringify(cart));const el=document.querySelector('#count');if(el)el.textContent=cart.reduce((a,x)=>a+x.qty,0)}
 function openCart(){modal.classList.remove('productDetailModal');let rows=cart.map(x=>{const p=products.find(p=>p.id===x.id);return p?'<div class="item"><div style="flex:1"><b>'+esc(p.name)+'</b><div class="muted">'+money(p.price)+' × '+x.qty+'</div></div><button class="btn dark" onclick="removeCart(\''+x.id+'\')">×</button></div>':''}).join('');let total=cart.reduce((s,x)=>s+(products.find(p=>p.id===x.id)?.price||0)*x.qty,0);modal.innerHTML='<h2>Votre panier</h2><div class="items">'+(rows||'<p class="muted">Panier vide.</p>')+'</div><hr><h3>Total produits: '+money(total)+'</h3>'+(cart.length?'<button class="btn" onclick="checkout()">Commander</button>':'')+' <button class="btn dark" onclick="closePanel()">Fermer</button>';panel.classList.add('open')}
 function removeCart(id){cart=cart.filter(x=>x.id!==id);save();openCart()}
@@ -1139,7 +1147,6 @@ function selectCitySuggestion(id,city){
 }
 function hideCitySuggestions(input){setTimeout(()=>{const box=document.getElementById(input.id+'_suggestions');if(box)box.classList.remove('open')},150)}
 function checkout(){
-const checkoutTotal=cart.reduce((sum,line)=>sum+(Number(products.find(p=>p.id===line.id)?.price)||0)*line.qty,0);if(typeof window.fbq==='function')window.fbq('track','InitiateCheckout',{content_ids:cart.map(line=>String(line.id)),contents:cart.map(line=>({id:String(line.id),quantity:line.qty})),num_items:cart.reduce((sum,line)=>sum+line.qty,0),value:checkoutTotal,currency:'MAD'});
 const rows=cart.map(x=>{const p=products.find(p=>p.id===x.id);if(!p)return '';return '<div class="item" style="display:block"><b>'+esc(p.name)+'</b><div class="muted">'+money(p.price)+' × '+x.qty+(x.size?' · Taille: '+esc(x.size):'')+(x.color?' · Couleur: '+esc(x.color):'')+'</div></div>'}).join('');
 modal.innerHTML='<h2>Finaliser la commande</h2><div class="items">'+rows+'</div><div class="row"><label>Nom<input class="input" id="n"></label><label>Téléphone<input class="input" id="p"></label></div><div class="row"><label>Ville'+cityAutocompleteField('c')+'</label><label>Adresse<input class="input" id="a"></label></div><label>Note<textarea class="input" id="note"></textarea></label><button class="btn" onclick="sendOrder()">Confirmer la commande → WhatsApp</button> <button class="btn dark" onclick="openCart()">Retour</button>'
 }
@@ -1148,8 +1155,7 @@ async function sendOrder(){
 const name=document.querySelector('#n').value.trim(),phone=document.querySelector('#p').value.trim(),city=document.querySelector('#c').value.trim(),address=document.querySelector('#a').value.trim(),note=document.querySelector('#note').value.trim();
 if(!name||!phone||!city||!address)return alert('Veuillez remplir les champs obligatoires.');
 const items=cart.map(x=>({product_id:x.id,quantity:x.qty,size:x.size||null,color:x.color||null}));
-try{const {data,error}=await sb.rpc('create_order',{p_name:name,p_phone:phone,p_city:city,p_address:address,p_notes:note||null,p_items:items});if(error)throw error;
-if(typeof window.fbq==='function')window.fbq('track','Contact',{content_ids:cart.map(line=>String(line.id)),value:Number(data.total)||0,currency:'MAD',num_items:cart.reduce((sum,line)=>sum+line.qty,0)});
+try{const response=await fetch(MS_API+'/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone,city,address,notes:note||null,items})});const data=await response.json();if(!response.ok)throw new Error(data.error||'Impossible d’enregistrer la commande.');
 const orderNumber=data.order_number;const lines=cart.map(x=>{const p=products.find(p=>p.id===x.id);const colorPhoto=(p?.color_images||{})[x.color],photo=(Array.isArray(colorPhoto)?colorPhoto[0]:colorPhoto)||p?.images?.[0]||'';return '• '+(p?.name||'Produit')+' × '+x.qty+(x.size?' | Taille: '+x.size:'')+(x.color?' | Couleur: '+x.color:'')+(photo?'\n  📸 Photo: '+photo:'')}).join('\n');
 const waText='Bonjour Moustapha Shop 👋\n\nNouvelle commande #'+orderNumber+'\n\n'+lines+'\n\nNom: '+name+'\nTéléphone: '+phone+'\nVille: '+city+'\nAdresse: '+address+(note?'\nNote: '+note:'')+'\n\nTotal: '+money(data.total);
 cart=[];save();const waUrl='https://wa.me/212612203744?text='+encodeURIComponent(waText);modal.innerHTML='<div class="msg success"><h2>Commande enregistrée ✅</h2><p>La commande <b>'+esc(orderNumber)+'</b> est prête.</p><p>Ouverture de WhatsApp…</p></div>';setTimeout(()=>{window.location.href=waUrl},350)}catch(e){alert(e.message||e)}}function contact(){app.innerHTML='<section class="section wrap"><h1>Contact</h1><p class="muted">Casablanca, Hay El Hassani, Rue 80</p><p><a class="btn" href="https://wa.me/212664624776" target="_blank">WhatsApp</a> <a class="btn dark" href="tel:+212664624776">+212 664-624776</a></p><p class="muted">Livraison Casablanca : 20 DH · Hors Casablanca : 35 DH</p></section>'}
@@ -1159,308 +1165,13 @@ async function lookupOrder(){
 const number=document.querySelector('#trackNumber')?.value.trim(),phone=document.querySelector('#trackPhone')?.value.trim(),out=document.querySelector('#trackResult');
 if(!number||!phone){alert('Veuillez remplir les deux champs.');return}
 out.innerHTML='<p class="muted">Recherche…</p>';
-const {data,error}=await sb.rpc('track_public_order',{p_order_number:number,p_phone:phone});
-if(error){out.innerHTML='<p class="danger">Impossible de consulter la commande. Réessayez plus tard.</p>';return}
-if(!data?.length){out.innerHTML='<p class="danger">Aucune commande trouvée. Vérifiez le numéro et le téléphone.</p>';return}
-const o=data[0],labels={pending:'En attente',confirmed:'Confirmée',preparing:'En préparation',shipped:'Expédiée',delivered:'Livrée',cancelled:'Annulée'};
+let payload;try{const response=await fetch(MS_API+'/api/orders/track?order_number='+encodeURIComponent(number)+'&phone='+encodeURIComponent(phone));payload=await response.json();if(!response.ok)throw new Error('tracking failed')}catch(e){out.innerHTML='<p class="danger">Impossible de consulter la commande. Réessayez plus tard.</p>';return}
+if(!payload?.order){out.innerHTML='<p class="danger">Aucune commande trouvée. Vérifiez le numéro et le téléphone.</p>';return}
+const o=payload.order,labels={pending:'En attente',confirmed:'Confirmée',preparing:'En préparation',shipped:'Expédiée',delivered:'Livrée',cancelled:'Annulée'};
 out.innerHTML='<div class="msg success"><h3>Commande '+esc(o.order_number)+'</h3><p><b>Statut :</b> '+esc(labels[o.status]||o.status)+'</p><p><b>Client :</b> '+esc(o.customer_name||'')+'</p><p><b>Ville :</b> '+esc(o.city||'')+'</p><p><b>Date :</b> '+new Date(o.created_at).toLocaleString('fr-MA')+'</p></div>';
 }
-async function adminProducts(){
-  const s=(await sb.auth.getSession()).data.session;
-  if(!s){location.hash='#admin';return}
-  const {data:isA}=await sb.from('admin_users').select('user_id').eq('user_id',s.user.id).maybeSingle();
-  if(!isA){await sb.auth.signOut();location.hash='#admin';return}
-  const {data:ps,error}=await sb.from('products').select('*').order('created_at',{ascending:false});
-  const list=ps||[];
-  app.innerHTML='<section class="section wrap admin" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h1>Produits</h1><div><button class="btn" onclick="productForm()">+ Ajouter produit</button> <button class="btn dark" onclick="location.hash=\'#admin\'">← Commandes</button></div></div><div id="productList" class="grid" style="margin-top:20px">'+(error?'<p class="danger">'+esc(error.message)+'</p>':list.map(productAdminCard).join('')||'<p class="muted">Aucun produit.</p>')+'</div></section>';
-}
-function productAdminCard(p){
-  const img=p.images?.[0]?'<img src="'+esc(p.images[0])+'" alt="'+esc(p.name)+'" loading="lazy" decoding="async" style="width:100%;height:220px;object-fit:cover">':'<div class="pic">Aucune image</div>';
-  const variants=p.variant_stock&&Object.keys(p.variant_stock).length?Object.entries(p.variant_stock).map(([k,v])=>{const [color,size]=k.split('|');return '<span class="chip" style="display:inline-block;margin:3px">'+esc(color||'Sans couleur')+' / '+esc(size||'Sans taille')+': <b>'+Number(v||0)+'</b></span>'}).join(''):'<span class="muted">Stock global uniquement — répartir les variantes en modifiant le produit.</span>';
-  return '<article class="card"><div>'+img+'</div><div class="body"><h3>'+esc(p.name)+'</h3><p><b>'+money(p.price)+'</b> · Stock total: <b>'+Number(p.stock||0)+'</b></p><div style="margin:8px 0">'+variants+'</div><p class="muted">'+esc(p.description||'')+'</p><p class="muted">Tailles: '+esc((p.sizes||[]).join(', ')||'—')+' · Couleurs: '+esc((p.colors||[]).join(', ')||'—')+'</p><p>'+(p.is_active?'<span class="success">Actif</span>':'<span class="danger">Inactif</span>')+(p.is_featured?' · ⭐ Vedette':'')+(p.is_new?' · 🆕 Nouveau':'')+'</p><button class="btn" onclick="productForm(\''+p.id+'\')">Modifier stock / produit</button> <button class="btn dark" onclick="toggleProduct(\''+p.id+'\','+(!p.is_active)+')">'+(p.is_active?'Désactiver':'Activer')+'</button> <button class="btn dark" onclick="deleteProduct(\''+p.id+'\')">Supprimer</button></div></article>';
-}
-async function adminSettings(){const s=(await sb.auth.getSession()).data.session;if(!s){location.hash='#admin';return}const {data:isA}=await sb.from('admin_users').select('user_id').eq('user_id',s.user.id).maybeSingle();if(!isA){location.hash='#admin';return}app.innerHTML='<section class="section wrap admin" style="display:block"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h1>⚙️ Thème & informations du site</h1><button class="btn dark" onclick="location.hash=\'#admin\'">← Administration</button></div><div class="modal" style="max-width:900px;margin:20px 0"><h2>🎨 Apparence</h2><div class="row"><label>Couleur principale<input class="input" type="color" id="st_pink" value="'+esc(setting('primary_color','#ed2870'))+'"></label><label>Couleur accent / or<input class="input" type="color" id="st_gold" value="'+esc(setting('accent_color','#d4af37'))+'"></label></div><div class="row"><label>Nom de la boutique<input class="input" id="st_shop" value="'+esc(setting('shop_name','Moustapha Shop'))+'"></label><div><label>Logo de la boutique</label><input class="input" type="file" id="st_logo_file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onchange="previewLogo(this)"><div id="logoPreview" style="margin-top:8px;padding:12px;border:1px dashed #ddd;border-radius:12px;background:#fafafa"><img src="'+esc(setting('logo_url','./logo.svg'))+'" style="max-width:260px;max-height:110px;object-fit:contain;border-radius:8px" alt="Logo"></div><small class="muted">Choisis directement ton image depuis le PC ou l’iPhone.</small></div></div><h2>🎬 Vidéos de la page d&apos;accueil</h2><div class="msg">Ajoute des vidéos indépendantes des produits. Elles défileront automatiquement dans le Hero.</div><input class="input" type="file" id="st_video_files" accept="video/*" multiple><div id="siteVideoList" style="display:grid;gap:8px;margin:10px 0"></div><button type="button" class="btn" onclick="saveSiteVideos()">⬆️ Ajouter les vidéos</button> <button type="button" class="btn dark" onclick="clearSiteVideos()">Supprimer toutes les vidéos</button><h2>🏠 Accueil</h2><label>Titre<input class="input" id="st_ht" value="'+esc(setting('hero_title','Votre Style'))+'"></label><label>Sous-titre<input class="input" id="st_hs" value="'+esc(setting('hero_subtitle','Notre Passion'))+'"></label><label>Description<textarea class="input" id="st_hd">'+esc(setting('hero_description',''))+'</textarea></label><h2>📞 Contact & réseaux</h2><div class="row"><label>Téléphone<input class="input" id="st_phone" value="'+esc(setting('phone','+212 664-624776'))+'"></label><label>WhatsApp (sans +)<input class="input" id="st_wa" value="'+esc(setting('whatsapp','212664624776'))+'"></label></div><label>Adresse<input class="input" id="st_addr" value="'+esc(setting('address',''))+'"></label><div class="row"><label>Instagram<input class="input" id="st_ig" value="'+esc(setting('instagram_url',''))+'"></label><label>TikTok<input class="input" id="st_tt" value="'+esc(setting('tiktok_url',''))+'"></label></div><label>Facebook<input class="input" id="st_fb" value="'+esc(setting('facebook_url',''))+'"></label><h2>🚚 Livraison</h2><div class="row"><label>Casablanca (DH)<input class="input" type="number" id="st_ship1" value="'+esc(setting('shipping_casablanca','20'))+'"></label><label>Autres villes (DH)<input class="input" type="number" id="st_ship2" value="'+esc(setting('shipping_other','35'))+'"></label></div><button class="btn" onclick="saveSiteSettings()">💾 Enregistrer les modifications</button><div class="msg">Les modifications sont enregistrées dans Supabase et seront visibles sur le site après actualisation.</div></div></section>';renderSiteVideoList()}
-function getSiteVideos(){try{return JSON.parse(setting('hero_videos','[]'))||[]}catch(e){return []}}
-function renderSiteVideoList(){const list=getSiteVideos();const box=document.querySelector('#siteVideoList');if(!box)return;box.innerHTML=list.length?list.map((u,i)=>'<div class="msg" style="display:flex;align-items:center;gap:10px"><video src="'+esc(u)+'" muted controls style="width:140px;height:80px;object-fit:cover;border-radius:8px"></video><span style="flex:1">Vidéo '+(i+1)+'</span><button type="button" class="btn dark" onclick="removeSiteVideo('+i+')">Supprimer</button></div>').join(''):'<p class="muted">Aucune vidéo ajoutée.</p>'}
-function removeSiteVideo(i){const list=getSiteVideos();list.splice(i,1);settings.hero_videos=JSON.stringify(list);sb.from('site_settings').upsert([{key:'hero_videos',value:settings.hero_videos}],{onConflict:'key'}).then(({error})=>{if(error)return alert(error.message);renderSiteVideoList()})}
-async function clearSiteVideos(){if(!confirm('Supprimer toutes les vidéos ?'))return;settings.hero_videos='[]';const {error}=await sb.from('site_settings').upsert([{key:'hero_videos',value:'[]'}],{onConflict:'key'});if(error)return alert(error.message);renderSiteVideoList()}
-async function saveSiteVideos(){const input=document.querySelector('#st_video_files');const files=[...(input?.files||[])];if(!files.length)return alert('Choisis au moins une vidéo.');const list=getSiteVideos();try{for(const f of files){if(f.size>30*1024*1024)throw new Error('Chaque vidéo doit faire maximum 30 MB.');list.push(await uploadMedia(f,'homepage-videos'))}settings.hero_videos=JSON.stringify(list);const {error}=await sb.from('site_settings').upsert([{key:'hero_videos',value:settings.hero_videos}],{onConflict:'key'});if(error)throw error;renderSiteVideoList();input.value='';alert('Vidéos ajoutées ✅')}catch(e){alert('Erreur upload vidéo: '+(e.message||e))}}
-async function previewLogo(input){const f=input?.files?.[0];if(!f)return;const url=URL.createObjectURL(f);const box=document.querySelector('#logoPreview');if(box)box.innerHTML='<img src="'+url+'" style="max-width:260px;max-height:110px;object-fit:contain;border-radius:8px" alt="Aperçu logo">'}
-async function saveSiteSettings(){const vals={primary_color:st_pink.value,accent_color:st_gold.value,shop_name:st_shop.value.trim(),logo_url:setting('logo_url',''),hero_title:st_ht.value.trim(),hero_subtitle:st_hs.value.trim(),hero_description:st_hd.value.trim(),phone:st_phone.value.trim(),whatsapp:st_wa.value.trim(),address:st_addr.value.trim(),instagram_url:st_ig.value.trim(),tiktok_url:st_tt.value.trim(),facebook_url:st_fb.value.trim(),shipping_casablanca:st_ship1.value,shipping_other:st_ship2.value,hero_videos:setting('hero_videos','[]')};const logoFile=document.querySelector('#st_logo_file')?.files?.[0];try{if(logoFile){if(logoFile.size>2*1024*1024)return alert('Logo trop lourd. Maximum 2 MB.');vals.logo_url=await uploadMedia(logoFile,'branding')}}catch(e){return alert('Erreur upload du logo: '+(e.message||e))}const rows=Object.entries(vals).map(([key,value])=>({key,value}));const {error}=await sb.from('site_settings').upsert(rows,{onConflict:'key'});if(error)return alert(error.message);settings={...settings,...vals};applyTheme();siteText();alert('Informations, thème et logo enregistrés ✅');location.hash='#admin/settings'}
-function variantStockEditor(p){
- const colors=(p.colors||[]).length?p.colors:[''];
- const sizes=(p.sizes||[]).length?p.sizes:[''];
- const stock=p.variant_stock&&typeof p.variant_stock==='object'?p.variant_stock:{};
- const images=p.color_images&&typeof p.color_images==='object'?p.color_images:{};
- const cards=colors.map(color=>{
-  const raw=images[color],photos=Array.isArray(raw)?raw:(raw?[raw]:[]);
-  const preview=photos.map(url=>'<img src="'+esc(url)+'" alt="" style="width:58px;height:68px;object-fit:cover;border-radius:7px;border:1px solid #eee">').join('');
-  const cells=sizes.map(size=>{
-   const key=(color||'')+'|'+(size||''),value=Number(stock[key]||0),available=value>0;
-   return '<div class="variantSizeCell" style="border:1px solid #eee0e8;border-radius:12px;padding:10px;background:#fff;min-width:105px"><div style="font-weight:800;margin-bottom:8px">'+esc(size||'Sans taille')+'</div><label style="display:flex;align-items:center;gap:7px;font-size:12px;margin-bottom:8px"><input type="checkbox" class="variantAvailable" '+(available?'checked':'')+' onchange="toggleVariantAvailable(this)" style="width:17px;height:17px;accent-color:#ed2870"> Disponible</label><input class="input variantStockInput" type="number" min="0" step="1" data-stock-key="'+esc(key)+'" value="'+value+'" aria-label="Stock '+esc(color)+' '+esc(size)+'" placeholder="Qté" style="min-width:0;width:100%;margin:0" oninput="syncVariantAvailable(this);updateVariantTotal()"></div>';
-  }).join('');
-  return '<div class="colorVariantCard" style="border:1px solid #f0dce6;border-radius:16px;padding:14px;margin:12px 0;background:#fff"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div style="font-size:17px;font-weight:900;color:#8d174c">'+esc(color||'Sans couleur')+'</div><label style="display:flex;align-items:center;gap:12px;cursor:pointer"><span style="font-weight:700">Photos de cette couleur (plusieurs possibles)</span><input class="input colorImageInput" type="file" accept="image/*" multiple data-color="'+esc(color)+'" onchange="previewColorPhoto(this)" style="max-width:260px;margin:0"></label></div><div class="colorPhotoPreviewList" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0">'+(preview||'<span class="muted">Aucune photo enregistrée</span>')+'</div><div class="colorPhotoStatus muted" style="font-size:12px;margin-bottom:10px">'+(photos.length?photos.length+' photo(s) enregistrée(s)':'Ajoute 1 à 5 photos pour cette couleur')+'</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:9px">'+cells+'</div></div>';
- }).join('');
- return '<div class="msg"><b>Variantes du produit</b><br>Pour chaque couleur, ajoute plusieurs photos (vue principale et détails). Quand la cliente choisit une couleur sur le site, seules ses photos s’affichent. Active les tailles disponibles et saisis la quantité exacte en stock.</div>'+cards+'<p><b>Total des variantes: <span id="variantTotal">0</span></b></p>';
-}
-function toggleVariantAvailable(check){
- const cell=check.closest('.variantSizeCell'),input=cell?.querySelector('.variantStockInput');if(!input)return;
- if(check.checked&&Number(input.value)<=0)input.value='1';
- if(!check.checked)input.value='0';
- updateVariantTotal();
-}
-function syncVariantAvailable(input){
- const cell=input.closest('.variantSizeCell'),check=cell?.querySelector('.variantAvailable');if(check)check.checked=Number(input.value)>0;
-}
-function previewColorPhoto(input){
- const files=[...(input.files||[])],card=input.closest('.colorVariantCard');if(!card)return;
- const list=card.querySelector('.colorPhotoPreviewList'),status=card.querySelector('.colorPhotoStatus');
- if(list)list.innerHTML=files.length?files.map(file=>'<img src="'+URL.createObjectURL(file)+'" alt="" style="width:58px;height:68px;object-fit:cover;border-radius:7px;border:1px solid #eee">').join(''):'<span class="muted">Aucune nouvelle photo sélectionnée</span>';
- if(status)status.textContent=files.length?files.length+' nouvelle(s) photo(s) seront ajoutées après enregistrement':'Aucune nouvelle photo sélectionnée';
-}
-function updateVariantTotal(){
- const inputs=[...document.querySelectorAll('.variantStockInput')];
- if(!inputs.length)return;
- const total=inputs.reduce((sum,input)=>sum+Math.max(0,Number(input.value||0)),0);
- const el=document.querySelector('#variantTotal');if(el)el.textContent=total;
- const stock=document.querySelector('#ps');if(stock)stock.value=total;
-}
-async function productForm(id){
- let p={name:'',description:'',price:'',old_price:'',category_id:'',stock:0,images:[],video_url:'',colors:[],sizes:[],variant_stock:{},is_active:true,is_new:false,is_featured:false};
- if(id){const {data,error}=await sb.from('products').select('*').eq('id',id).single();if(error)return alert(error.message);if(data)p=data}
- window.currentEditProduct=p;
- const catOptions='<option value="">Sans catégorie</option>'+cats.map(c=>'<option value="'+c.id+'" '+(p.category_id===c.id?'selected':'')+'>'+esc(c.name)+'</option>').join('');
- const colorValues=(p.colors||[]).join(', '),sizeValues=(p.sizes||[]).join(', ');
- app.innerHTML='<section class="section wrap admin" style="display:block"><div style="display:flex;justify-content:space-between;align-items:center"><h1>'+(id?'Modifier produit':'Ajouter produit')+'</h1><button class="btn dark" onclick="location.hash=\'#admin/products\'">Retour</button></div><div class="modal" style="max-width:1000px;margin:20px 0"><div class="row"><label>Nom<input class="input" id="pn" value="'+esc(p.name)+'"></label><label>Catégorie<select class="input" id="pc">'+catOptions+'</select><a class="btn dark" href="#admin/categories" style="display:inline-block;margin-top:8px">＋ Gérer / ajouter une catégorie</a></label></div><label>Description<textarea class="input" id="pd">'+esc(p.description||'')+'</textarea></label><div class="row"><label>Prix DH<input class="input" type="number" id="pp" value="'+p.price+'"></label><label>Ancien prix<input class="input" type="number" id="po" value="'+(p.old_price??'')+'"></label></div><div class="row"><label>Stock total (calculé depuis les variantes)<input class="input" type="number" id="ps" value="'+Number(p.stock||0)+'" '+(((p.colors||[]).length||(p.sizes||[]).length)?'readonly':'')+'></label><label>🎬 Vidéos du produit <input class="input" type="file" id="pvideo" accept="video/mp4,video/webm,video/quicktime" multiple></label></div><label>Tailles <input class="input" id="pz" value="'+esc(sizeValues)+'" placeholder="S, M, L, XL (séparer par , ou ;)"></label><label>Couleurs <input class="input" id="pcol" value="'+esc(colorValues)+'" placeholder="Noir, Beige, Rose (séparer par , ou ;)"></label><button type="button" class="btn dark" onclick="refreshVariantEditor()">تحديث جدول الألوان والمقاسات</button><div id="variantEditor">'+variantStockEditor(p)+'</div><label>📸 Photos générales du produit <input class="input" type="file" id="pfiles" accept="image/*" multiple></label><div class="msg">Ajoute plusieurs photos et vidéos depuis ton téléphone ou ordinateur. Les médias seront envoyés vers Supabase Storage.</div><label><input type="checkbox" id="pa" '+(p.is_active?'checked':'')+'> Actif</label> <label><input type="checkbox" id="pnw" '+(p.is_new?'checked':'')+'> Nouveau</label> <label class="featuredProductToggle" style="display:flex;align-items:center;gap:9px;padding:13px 15px;margin:14px 0;border:1px solid #edc4d5;border-radius:12px;background:#fff5f9;font-weight:800;color:#8d174c"><input type="checkbox" id="pf" '+(p.is_featured?'checked':'')+' style="width:19px;height:19px;accent-color:#ed2870"> ⭐ Afficher sur la page d’accueil (Nos coups de cœur)</label><br><button class="btn" style="margin-top:15px" onclick="saveProduct('+(id?"'"+id+"'":"null")+')">Enregistrer</button></div></section>';
- updateVariantTotal();
-}
-function refreshVariantEditor(){
- const p={...window.currentEditProduct,colors:parseOptions(document.querySelector('#pcol').value),sizes:parseOptions(document.querySelector('#pz').value)};
- document.querySelector('#variantEditor').innerHTML=variantStockEditor(p);
- updateVariantTotal();
-}
-async function compressImageForUpload(file){
-  if(!file||!file.type?.startsWith('image/')||file.type==='image/gif'||file.type==='image/svg+xml')return file;
-  try{
-    const bitmap=await createImageBitmap(file);
-    const maxSide=1600,scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
-    const width=Math.max(1,Math.round(bitmap.width*scale)),height=Math.max(1,Math.round(bitmap.height*scale));
-    const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
-    const ctx=canvas.getContext('2d',{alpha:true});if(!ctx){bitmap.close?.();return file}
-    ctx.drawImage(bitmap,0,0,width,height);bitmap.close?.();
-    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',0.78));
-    if(!blob||blob.size>=file.size)return file;
-    return new File([blob],(file.name.replace(/\\.[^.]+$/,'')||'image')+'.webp',{type:'image/webp',lastModified:Date.now()});
-  }catch(e){console.warn('Image compression skipped:',e);return file}
-}
-async function uploadMedia(file,folder){
-  const optimized=await compressImageForUpload(file);
-  const ext=optimized.type==='image/webp'?'webp':(optimized.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'');
-  const path=folder+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
-  const {error}=await sb.storage.from('media').upload(path,optimized,{upsert:false,contentType:optimized.type||undefined,cacheControl:'31536000'});
-  if(error)throw error;
-  const {data}=sb.storage.from('media').getPublicUrl(path);
-  return data.publicUrl;
-}
-async function saveProduct(id){
- const existing=window.currentEditProduct||{};
- const name=document.querySelector('#pn').value.trim(),price=Number(document.querySelector('#pp').value);
- const colors=parseOptions(document.querySelector('#pcol').value),sizes=parseOptions(document.querySelector('#pz').value);
- if(!name||!price)return alert('Nom et prix obligatoires.');
- const inputs=[...document.querySelectorAll('.variantStockInput')];
- let variant_stock={};let stock=0;
- if(colors.length||sizes.length){
-  if(!inputs.length)return alert('Ajoutez les variantes puis actualisez le tableau.');
-  for(const input of inputs){
-   if(input.value===''||!Number.isInteger(Number(input.value))||Number(input.value)<0)return alert('Remplissez le stock de chaque combinaison couleur / taille avec un nombre positif ou zéro.');
-   const key=input.dataset.stockKey;variant_stock[key]=Number(input.value);stock+=Number(input.value);
-  }
- }else{stock=Math.max(0,Number(document.querySelector('#ps').value||0));variant_stock={};}
- const btn=document.querySelector('button[onclick^="saveProduct"]');if(btn){btn.disabled=true;btn.textContent='Envoi...'}
- try{
-  const imageFiles=[...(document.querySelector('#pfiles').files||[])],videoFiles=[...(document.querySelector('#pvideo').files||[])];
-  const uploadedImages=[],uploadedVideos=[];const color_images={...(existing.color_images||{})};for(const input of document.querySelectorAll('.colorImageInput')){const color=input.dataset.color,files=[...(input.files||[])];if(files.length){const uploaded=[];for(const file of files)uploaded.push(await uploadMedia(file,'products/colors'));const prior=color_images[color],priorList=Array.isArray(prior)?prior:(prior?[prior]:[]);color_images[color]=[...priorList,...uploaded]}else if(!colors.includes(color))delete color_images[color];}
-  for(const f of imageFiles)uploadedImages.push(await uploadMedia(f,'products'));
-  for(const f of videoFiles)uploadedVideos.push(await uploadMedia(f,'videos'));
-  const priorVideos=Array.isArray(existing.videos)?existing.videos:(existing.video_url?[existing.video_url]:[]);
-  const allVideos=uploadedVideos.length?[...priorVideos,...uploadedVideos]:priorVideos;
-  const payload={name,description:document.querySelector('#pd').value.trim(),price,old_price:document.querySelector('#po').value?Number(document.querySelector('#po').value):null,category_id:document.querySelector('#pc').value||null,stock,variant_stock,video_url:allVideos[0]||existing.video_url||null,videos:allVideos,colors,sizes,images:uploadedImages.length?[...(existing.images||[]),...uploadedImages]:(existing.images||[]),color_images,is_active:document.querySelector('#pa').checked,is_new:document.querySelector('#pnw').checked,is_featured:document.querySelector('#pf').checked};
-  const q=id?sb.from('products').update(payload).eq('id',id):sb.from('products').insert(payload);
-  const {error}=await q;if(error)throw error;
-  alert('Produit et stock par couleur / taille enregistrés.');
-  location.hash='#admin/products';
- }catch(e){alert('Erreur upload/enregistrement: '+(e.message||e));if(btn){btn.disabled=false;btn.textContent='Enregistrer'}}
-}
-async function toggleProduct(id,value){const {error}=await sb.from('products').update({is_active:value}).eq('id',id);if(error)return alert(error.message);adminProducts()}
-async function deleteProduct(id){if(!confirm('Supprimer ce produit ?'))return;const {error}=await sb.from('products').delete().eq('id',id);if(error)return alert(error.message);adminProducts()}
-async function admin(){
-const s=(await sb.auth.getSession()).data.session;
-if(!s){app.innerHTML='<section class="section wrap admin" style="display:block;max-width:480px;margin:60px auto"><h1>Connexion Admin</h1><input class="input" id="em" placeholder="Email"><input class="input" id="pw" type="password" placeholder="Mot de passe"><button class="btn" onclick="login()">Connexion</button><p class="muted">Accès réservé aux administrateurs autorisés.</p></section>';return}
-const {data}=await sb.from('admin_users').select('user_id').eq('user_id',s.user.id).maybeSingle();
-if(!data){await sb.auth.signOut();return admin()}
-const nav=[['#/admin','▦','Tableau de bord'],['#/admin/orders','▣','Commandes'],['#/admin/products','◇','Produits'],['#/admin/categories','▤','Catégories'],['#/admin/stock','▦','Stock & variantes'],['#/admin/clients','♙','Clients'],['#/admin/promotions','◇','Promotions & codes'],['#/admin/banners','▧','Bannières'],['#/admin/content','▤','Contenu du site'],['#/admin/settings','⚙','Paramètres']];
-app.innerHTML='<section class="adminStudio"><aside class="adminSide"><div class="adminBrand"><img src="./logo.svg" alt="Moustapha Shop"><b>Moustapha Shop</b><small>Espace Admin</small></div>'+nav.map(([href,ic,label])=>'<a href="'+href+'" class="'+((location.hash||'#/')===href?'active':'')+'"><span>'+ic+'</span>'+label+'</a>').join('')+'<a class="sideBottom" href="#/">↗ Voir le site</a></aside><main class="adminMain"><div class="adminTop"><div class="adminSearch">⌕ &nbsp; Rechercher une commande, un produit, un client…</div><div class="adminUser"><span class="adminAvatar">♙</span><span>'+(esc(s.user.email||'Admin NDR'))+'<br><small class="muted">Administrateur</small></span><button class="btn dark" onclick="logout()">Sortir</button></div></div><div class="adminWelcome"><h1>Tableau de bord</h1><p>Bienvenue dans l’espace d’administration</p></div><div id="adminDashboard"><div class="msg">Chargement des données réelles…</div></div></main></section>';
-loadAdminDashboard();
-}
-async function loadAdminDashboard(){
-const root=document.querySelector('#adminDashboard');if(!root)return;
-const [ordersR,productsR,catsR,itemsR]=await Promise.all([
-sb.from('orders').select('*').order('created_at',{ascending:false}).limit(300),
-sb.from('products').select('*').order('created_at',{ascending:false}).limit(500),
-sb.from('categories').select('id,name'),
-sb.from('order_items').select('*').limit(1000)
-]);
-if(ordersR.error||productsR.error||itemsR.error){root.innerHTML='<div class="adminPanel">تعذر تحميل الإحصائيات: '+esc((ordersR.error||productsR.error||itemsR.error).message)+'</div>';return}
-const orders=ordersR.data||[],products=productsR.data||[],items=itemsR.data||[];
-const now=new Date(),monthStart=new Date(now.getFullYear(),now.getMonth(),1);
-const monthOrders=orders.filter(o=>new Date(o.created_at)>=monthStart&&!['cancelled'].includes(o.status));
-const revenue=monthOrders.reduce((n,o)=>n+Number(o.total||0),0);
-const clients=new Set(orders.map(o=>String(o.phone||'').trim()).filter(Boolean)).size;
-const pending=orders.filter(o=>o.status==='pending').length;
-const fmt=n=>Number(n||0).toLocaleString('fr-MA',{maximumFractionDigits:0})+' DH';
-const days=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));return d});
-const vals=days.map(d=>orders.filter(o=>{const x=new Date(o.created_at);return x.toDateString()===d.toDateString()&&o.status!=='cancelled'}).reduce((n,o)=>n+Number(o.total||0),0));
-const max=Math.max(1,...vals),pts=vals.map((v,i)=>({x:42+i*86,y:174-(v/max)*135}));
-const path=pts.map((p,i)=>(i?'L':'M')+p.x+' '+p.y).join(' ');
-const chart='<svg class="adminChart" viewBox="0 0 600 220" preserveAspectRatio="none"><defs><linearGradient id="adminFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ed2870" stop-opacity=".28"/><stop offset="1" stop-color="#ed2870" stop-opacity=".02"/></linearGradient></defs>'+[40,80,120,160].map(y=>'<line x1="38" y1="'+y+'" x2="590" y2="'+y+'" stroke="#eee"/>').join('')+'<path d="'+path+' L '+pts[6].x+' 180 L '+pts[0].x+' 180 Z" fill="url(#adminFill)"/><path d="'+path+'" fill="none" stroke="#df2474" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+pts.map(p=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="4" fill="#df2474" stroke="#fff" stroke-width="2"/>').join('')+days.map((d,i)=>'<text x="'+pts[i].x+'" y="204" text-anchor="middle">'+d.toLocaleDateString('fr-MA',{day:'2-digit',month:'short'})+'</text>').join('')+'</svg>';
-const statusLabel={pending:'En attente',confirmed:'Confirmée',preparing:'En préparation',shipped:'Expédiée',delivered:'Livrée',cancelled:'Annulée'};
-const recent=orders.slice(0,4).map(o=>'<div class="adminRecentRow"><span class="adminBag">♧</span><b>#'+esc(o.order_number||'—')+'</b><span><b>'+esc(o.customer_name||'Client')+'</b><br><small class="muted orderDate">'+new Date(o.created_at).toLocaleString('fr-MA')+'</small></span><span class="adminStatus '+(o.status==='pending'?'pending':o.status==='preparing'?'preparing':o.status==='shipped'?'shipped':'')+'">'+(statusLabel[o.status]||esc(o.status))+'</span><b>'+fmt(o.total)+'</b></div>').join('')||'<p class="muted">Aucune commande pour le moment.</p>';
-const sold={};items.forEach(i=>{sold[i.product_name]=(sold[i.product_name]||0)+Number(i.quantity||0)});
-const best=Object.entries(sold).sort((a,b)=>b[1]-a[1]).slice(0,3);
-const bestHtml=best.map(([name,qty])=>{const p=products.find(x=>x.name===name);return '<div class="adminMiniRow">'+(p?.images?.[0]?'<img src="'+esc(p.images[0])+'">':'<span class="adminBag">◇</span>')+'<span><b>'+esc(name)+'</b><br><small class="muted">'+qty+' ventes</small></span><b style="margin-left:auto">'+(p?fmt(p.price):'')+'</b></div>'}).join('')||'<p class="muted">Les meilleures ventes apparaîtront après les commandes.</p>';
-const low=products.filter(p=>Number(p.stock||0)<=5&&p.is_active).sort((a,b)=>Number(a.stock)-Number(b.stock)).slice(0,4);
-const lowHtml=low.map(p=>'<div class="adminMiniRow">'+(p.images?.[0]?'<img src="'+esc(p.images[0])+'">':'<span class="adminBag">◇</span>')+'<b>'+esc(p.name)+'</b><span class="adminStockTag">Stock : '+Number(p.stock||0)+'</span></div>').join('')||'<p class="muted">Aucune alerte de stock.</p>';
-root.innerHTML='<div class="adminMetrics"><div class="adminMetric"><span class="metricIcon">▣</span><div><small>Commandes</small><strong>'+orders.length+'</strong></div></div><div class="adminMetric"><span class="metricIcon purple">▱</span><div><small>Chiffre d’affaires · ce mois</small><strong>'+fmt(revenue)+'</strong></div></div><div class="adminMetric"><span class="metricIcon blue">♙</span><div><small>Clients</small><strong>'+clients+'</strong></div></div><div class="adminMetric"><span class="metricIcon gold">◇</span><div><small>Produits</small><strong>'+products.length+'</strong></div></div></div><div class="adminSplit"><section class="adminPanel"><div class="adminPanelHead"><h2>Évolution des ventes · 7 jours</h2><b style="color:#c51d6b">CA : '+fmt(revenue)+'</b></div>'+chart+'</section><section class="adminPanel"><div class="adminPanelHead"><h2>Commandes récentes</h2><a href="#admin/orders">Voir tout →</a></div><div class="adminRecent">'+recent+'</div><p class="muted" style="font-size:12px">Commandes en attente : '+pending+'</p></section></div><div class="adminBottomGrid"><section class="adminPanel"><div class="adminPanelHead"><h2>Produits les plus vendus</h2><a href="#admin/products">Voir tout →</a></div>'+bestHtml+'</section><section class="adminPanel"><div class="adminPanelHead"><h2>⚠ Alertes de stock</h2><a href="#admin/stock">Voir tout →</a></div>'+lowHtml+'</section><section class="adminPanel"><div class="adminPanelHead"><h2>Actions rapides</h2></div><div class="adminQuick"><a href="#admin/products">＋<br>Ajouter produit</a><a href="#admin/orders">▣<br>Voir commandes</a><a href="#admin/stock">◇<br>Gérer stock</a><a href="#admin/settings">⚙<br>Paramètres</a></div></section></div>';
-}
-
-async function adminClients(){
-const s=(await sb.auth.getSession()).data.session;if(!s){location.hash='#admin';return}
-const {data:isA}=await sb.from('admin_users').select('user_id').eq('user_id',s.user.id).maybeSingle();if(!isA){location.hash='#admin';return}
-const {data,error}=await sb.from('orders').select('customer_name,phone,city,address,created_at,total,status').order('created_at',{ascending:false}).limit(1000);
-const map={};(data||[]).forEach(o=>{const k=String(o.phone||'').trim();if(!k)return;if(!map[k])map[k]={...o,count:0,spent:0};map[k].count++;map[k].spent+=Number(o.total||0)});
-const clients=Object.values(map).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
-app.innerHTML='<section class="section wrap admin" style="display:block"><div class="adminHead"><h1>♙ Clients</h1><a class="btn dark" href="#admin">← Dashboard</a></div><div class="modal" style="margin:18px 0;overflow:auto"><h2>'+clients.length+' clients enregistrés</h2>'+(error?'<p class="danger">'+esc(error.message)+'</p>':'<table style="width:100%;border-collapse:collapse;min-width:650px"><thead><tr><th align="left">Client</th><th align="left">Téléphone</th><th align="left">Ville</th><th>Commandes</th><th>Total dépensé</th></tr></thead><tbody>'+clients.map(o=>'<tr style="border-top:1px solid #eee"><td style="padding:12px">'+esc(o.customer_name||'Client')+'</td><td>'+esc(o.phone)+'</td><td>'+esc(o.city||'—')+'</td><td align="center">'+o.count+'</td><td align="right">'+money(o.spent)+'</td></tr>').join('')+'</tbody></table>')+'</div></section>';
-}
-async function adminStock(){
-const s=(await sb.auth.getSession()).data.session;if(!s){location.hash='#admin';return}
-const {data:isA}=await sb.from('admin_users').select('user_id').eq('user_id',s.user.id).maybeSingle();if(!isA){location.hash='#admin';return}
-const {data:ps,error}=await sb.from('products').select('*').order('name');
-app.innerHTML='<section class="section wrap admin" style="display:block"><div class="adminHead"><h1>◇ Stock & variantes</h1><a class="btn dark" href="#admin">← Dashboard</a></div>'+(error?'<p class="danger">'+esc(error.message)+'</p>':'<div class="modal" style="overflow:auto"><table style="width:100%;border-collapse:collapse;min-width:650px"><thead><tr><th align="left">Produit</th><th>Couleur</th><th>Taille</th><th>Stock variante</th><th>Stock total</th><th></th></tr></thead><tbody>'+(ps||[]).map(p=>{const variants=Object.entries(p.variant_stock||{});return variants.length?variants.map(([key,value])=>{const [color,size]=key.split('|');return '<tr style="border-top:1px solid #eee"><td style="padding:10px">'+esc(p.name)+'</td><td>'+esc(color||'—')+'</td><td>'+esc(size||'—')+'</td><td align="center"><b>'+Number(value||0)+'</b>'+(Number(value||0)<=0?' · <span class="danger">Out of stock</span>':'')+'</td><td align="center">'+Number(p.stock||0)+'</td><td><button class="btn" onclick="productForm(\''+p.id+'\')">Modifier</button></td></tr>'}).join(''):'<tr style="border-top:1px solid #eee"><td style="padding:10px">'+esc(p.name)+'</td><td colspan="3" class="muted">Stock global : '+Number(p.stock||0)+' · Variantes non configurées</td><td align="center">'+Number(p.stock||0)+'</td><td><button class="btn" onclick="productForm(\''+p.id+'\')">Configurer</button></td></tr>'}).join('')+'</tbody></table></div>')+'</section>';
-}
-async function login(){const {error}=await sb.auth.signInWithPassword({email:em.value,password:pw.value});if(error)return alert(error.message);const {data:claimed,error:claimError}=await sb.rpc('claim_first_admin');if(claimError)return alert(claimError.message);if(!claimed)return alert('Ce compte n’est pas administrateur.');admin()}
-async function logout(){await sb.auth.signOut();admin()}
-async function loadAdminStats(){const el=document.querySelector('#adminStats');if(!el)return;const [{count:pc},{count:cc},{count:oc}]=await Promise.all([sb.from('products').select('*',{count:'exact',head:true}),sb.from('categories').select('*',{count:'exact',head:true}),sb.from('orders').select('*',{count:'exact',head:true})]);el.innerHTML='<div class="stat"><b>'+Number(pc||0)+'</b><span>Produits</span></div><div class="stat"><b>'+Number(cc||0)+'</b><span>Catégories</span></div><div class="stat"><b>'+Number(oc||0)+'</b><span>Commandes</span></div>'}
-async function loadOrders(){
-const result=await sb.from('orders').select('*').order('created_at',{ascending:false}).limit(1000);
-const box=document.querySelector('#orders');
-if(result.error){box.innerHTML='<p class="danger">'+esc(result.error.message)+'</p>';return}
-const orders=result.data||[];
-if(!orders.length){box.innerHTML='<p class="muted">Aucune commande.</p>';return}
-const ids=orders.map(o=>o.id);
-const itemResult=await sb.from('order_items').select('*').in('order_id',ids);
-if(itemResult.error){box.innerHTML='<p class="danger">'+esc(itemResult.error.message)+'</p>';return}
-const items=itemResult.data||[];
-const productIds=[...new Set(items.map(i=>i.product_id).filter(Boolean))];
-let productById={};
-if(productIds.length){
- const productResult=await sb.from('products').select('id,images,colors,color_images').in('id',productIds);
- (productResult.data||[]).forEach(p=>{productById[p.id]=p});
-}
-const colorPhoto=item=>{
- const p=productById[item.product_id];
- const colorImages=p?.color_images&&typeof p.color_images==='object'?p.color_images:{};const images=Array.isArray(p?.images)?p.images:[];
- const colors=Array.isArray(p?.colors)?p.colors:[];
- if(item.color&&colorImages[item.color])return Array.isArray(colorImages[item.color])?colorImages[item.color][0]:colorImages[item.color];
- if(item.color){const idx=colors.findIndex(v=>String(v).trim().toLowerCase()===String(item.color).trim().toLowerCase());if(idx>=0&&images[idx])return images[idx];}
- return images[0]||'';
-};
-const dayKey=value=>{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Casablanca',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(value));const get=t=>parts.find(p=>p.type===t)?.value||'';return get('year')+'-'+get('month')+'-'+get('day')};
-const dayLabel=key=>{const [y,m,d]=key.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('fr-MA',{weekday:'long',day:'numeric',month:'long',year:'numeric'})};
-const dayGroups=new Map();
-for(const order of orders){const key=dayKey(order.created_at);if(!dayGroups.has(key))dayGroups.set(key,[]);dayGroups.get(key).push(order)}
-let html='';
-for(const [day,dayOrders] of dayGroups){
- const dailyTotal=dayOrders.reduce((sum,o)=>sum+Number(o.total||0),0);
- html+='<section style="margin:22px 0 28px;border:1px solid #eadde3;border-radius:15px;overflow:hidden;background:#fff">';
- html+='<div style="padding:14px 16px;background:#fff2f7;border-bottom:1px solid #eadde3;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">';
- html+='<div><b style="font-size:17px;text-transform:capitalize">📅 '+esc(dayLabel(day))+'</b><div style="font-size:13px;color:#766a70;margin-top:4px">'+dayOrders.length+' commande(s)</div></div>';
- html+='<b style="font-size:17px;color:#ed2674">Total du jour : '+money(dailyTotal)+'</b></div><div style="padding:4px 12px">';
- for(const order of dayOrders){
- const orderItems=items.filter(i=>i.order_id===order.id);
- let productHtml='';
- let messageLines='';
- for(const item of orderItems){
-  const photo=colorPhoto(item);
-  messageLines+='• '+(item.product_name||'Produit')+' × '+item.quantity+' | Taille: '+(item.size||'—')+' | Couleur: '+(item.color||'—')+' | '+money(item.unit_price);
-  if(photo)messageLines+='\nPhoto: '+photo;
-  messageLines+='\n';
-  productHtml+='<div style="display:flex;align-items:flex-start;gap:12px;padding:10px;border:1px solid #eee;border-radius:10px;margin:8px 0;background:#fff;min-width:0">';
-  if(photo)productHtml+='<img src="'+esc(photo)+'" alt="'+esc(item.product_name||'Produit')+'" style="width:105px;height:125px;flex:0 0 105px;object-fit:cover;border-radius:8px;border:1px solid #eee">';
-  else productHtml+='<div style="width:105px;height:125px;flex:0 0 105px;border-radius:8px;background:#f5f5f5;display:grid;place-items:center;color:#777;font-size:12px">Pas de photo</div>';
-  productHtml+='<div style="min-width:0;flex:1;color:#29232a"><b style="display:block;font-size:16px;line-height:1.3">'+esc(item.product_name||'Produit')+'</b>';
-  productHtml+='<div style="margin-top:8px;font-size:14px;line-height:1.7;color:#514850">Quantité: <b>'+esc(String(item.quantity||1))+'</b><br>Taille: <b>'+esc(item.size||'Non précisée')+'</b><br>Couleur: <b>'+esc(item.color||'Non précisée')+'</b><br>Prix: <b>'+money(item.unit_price)+'</b></div></div></div>';
- }
- const phone=String(order.phone||'').replace(/\D/g,'');
- const waPhone=phone.startsWith('0')?'212'+phone.slice(1):phone;
- const note=String(order.notes||'').replace(/utm_[^|]*|fbclid=[^|]*|Commande depuis Landing Page/gi,'').trim();
- const message='Bonjour '+(order.customer_name||'')+' 👋\n\nCommande '+order.order_number+' – Moustapha Shop\n\nArticles commandés:\n'+messageLines+'\nInformations client:\nNom: '+(order.customer_name||'')+'\nTéléphone: '+(order.phone||'')+'\nVille: '+(order.city||'')+'\nAdresse: '+(order.address||'')+(note?'\nNote: '+note:'')+'\n\nSous-total: '+money(order.subtotal)+'\nLivraison: '+money(order.shipping)+'\nTotal à payer: '+money(order.total)+'\n\nMerci de vérifier les informations de votre commande. 🌸\n\nVotre réponse :\n1️⃣ CONFIRMER la commande\n2️⃣ ANNULER la commande\n3️⃣ MODIFIER la commande (indiquez les changements souhaités)\n\nRépondez simplement par 1, 2 ou 3. Merci pour votre confiance ! ❤️';
- const link='https://wa.me/'+encodeURIComponent(waPhone)+'?text='+encodeURIComponent(message);
- html+='<div class="msg orderRow" style="display:block;margin:12px 0;padding:16px;border:1px solid #eadde3;border-radius:14px;background:#fff;color:#29232a;box-sizing:border-box;width:100%">';
- html+='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px"><b style="font-size:18px">📦 N° '+esc(order.order_number)+'</b><b style="font-size:18px;color:#ed2674">'+money(order.total)+'</b></div>';
- html+='<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px">';
- html+='<div style="display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap"><b>Nom:</b> '+esc(order.customer_name||'—')+' <span>·</span> <b>Téléphone:</b> '+esc(order.phone||'—')+'</div>';
- html+='<div><b>Ville:</b> '+esc(order.city||'—')+'</div><div><b>Adresse:</b> '+esc(order.address||'—')+'</div>';
- if(note)html+='<div><b>Note:</b> '+esc(note)+'</div>';
- html+='</div><div style="margin-top:12px"><b style="display:block;margin-bottom:6px">Articles commandés</b>'+productHtml+'</div>';
- html+='<small style="display:block;color:#776b72;margin-top:8px">'+new Date(order.created_at).toLocaleString('fr-MA')+'</small>';
- html+='<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid #eee"><label style="font-weight:700">Statut:</label><select class="input" style="max-width:210px;flex:1;min-width:145px" onchange="updateOrderStatusQuick(&quot;'+order.id+'&quot;,this.value)"><option value="pending" '+((order.status||'pending')==='pending'?'selected':'')+'>En attente</option><option value="confirmed" '+(order.status==='confirmed'?'selected':'')+'>Confirmée</option><option value="shipped" '+(order.status==='shipped'?'selected':'')+'>Expédiée</option><option value="delivered" '+(order.status==='delivered'?'selected':'')+'>Livrée</option><option value="cancelled" '+(order.status==='cancelled'?'selected':'')+'>Annulée</option></select>';
- html+='<b style="font-size:18px;color:#ed2674">Total: '+money(order.total)+'</b>';
- if(waPhone)html+='<a class="btn" style="display:inline-block;text-decoration:none;white-space:normal" target="_blank" rel="noopener" href="'+link+'">💬 WhatsApp</a>';
- html+='</div></div>';
- }
- html+='</div></section>';
-}
-box.innerHTML=html;
-}async function updateOrderStatusQuick(id,status){
-const allowed=['pending','confirmed','shipped','delivered','cancelled'];
-if(!allowed.includes(status))return alert('Statut invalide');
-const {error}=await sb.from('orders').update({status}).eq('id',id);
-if(error){alert('Erreur: '+error.message);return}
-alert('Statut mis à jour ✅');
-loadOrders();
-}
-async function adminOrders(){const s=(await sb.auth.getSession()).data.session;if(!s){location.hash='#admin';return}const {data:isA}=await sb.from('admin_users').select('user_id').eq('user_id',s.user.id).maybeSingle();if(!isA){location.hash='#admin';return}app.innerHTML='<section class="section wrap admin" style="display:block"><div class="adminHead"><h1>📦 Commandes</h1><div><a class="btn dark" href="#admin">← Dashboard</a></div></div><div id="orders">Chargement…</div></section>';loadOrders()}
-async function orderDetails(id){
-const {data:o,error}=await sb.from('orders').select('*').eq('id',id).single();
-if(error)return alert(error.message);
-const {data:items,error:itemsError}=await sb.from('order_items').select('*').eq('order_id',id).order('created_at');
-if(itemsError)return alert(itemsError.message);
-const productIds=[...new Set((items||[]).map(i=>i.product_id).filter(Boolean))];
-let photoByProduct={};
-if(productIds.length){const pr=await sb.from('products').select('id,images,colors,color_images').in('id',productIds);(pr.data||[]).forEach(p=>{photoByProduct[p.id]=p})}
-const rawPhone=String(o.phone||'').replace(/\D/g,'');
-const waPhone=rawPhone.startsWith('0')?'212'+rawPhone.slice(1):rawPhone.startsWith('212')?rawPhone:rawPhone;
-const rawNote=String(o.notes||'').trim();
-const customerNote=/utm_|fbclid=|Commande depuis Landing Page/i.test(rawNote)?'':rawNote;
-const itemPhoto=i=>{const p=photoByProduct[i.product_id];const imgs=Array.isArray(p?.images)?p.images:[];const cols=Array.isArray(p?.colors)?p.colors:[];const map=p?.color_images&&typeof p.color_images==='object'?p.color_images:{};if(i.color&&map[i.color])return map[i.color];const ix=i.color?cols.findIndex(v=>String(v).trim().toLowerCase()===String(i.color).trim().toLowerCase()):-1;return (ix>=0&&imgs[ix])||imgs[0]||''};
-const itemLines=(items||[]).map(i=>'• '+i.product_name+' | '+i.quantity+' × '+money(i.unit_price)+(i.size?' | Taille '+i.size:'')+(i.color?' | Couleur '+i.color:'')+(itemPhoto(i)?' | Photo: '+itemPhoto(i):'')).join('\n');
-const waMessage='Bonjour '+(o.customer_name||'')+' 👋\\n\\nNous vous contactons de Moustapha Shop concernant votre commande '+o.order_number+'.\\n\\n'+itemLines+'\\n\\nVille: '+(o.city||'')+'\\nAdresse: '+(o.address||'')+(customerNote?'\\nVotre note: '+customerNote:'')+'\\n\\nSous-total: '+money(o.subtotal)+'\\nLivraison: '+money(o.shipping)+'\\nTotal à payer: '+money(o.total)+'\\n\\nMerci de nous confirmer si les informations sont correctes. 🌸';
-const waButton=waPhone?'<a class="btn" style="display:inline-block;text-decoration:none;margin:12px 0" target="_blank" rel="noopener" href="https://wa.me/'+encodeURIComponent(waPhone)+'?text='+encodeURIComponent(waMessage)+'">💬 Envoyer un WhatsApp au client</a>':'<p class="danger">Numéro client manquant ou invalide.</p>';
-const field=(label,value)=>'<div style="padding:10px 12px;background:#fff;border:1px solid #eee;border-radius:10px;min-width:0"><small style="display:block;color:#766a70;margin-bottom:4px">'+label+'</small><b style="display:block;overflow-wrap:anywhere">'+esc(value||'Non renseigné')+'</b></div>';
-modal.innerHTML='<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h2>📦 Commande '+esc(o.order_number)+'</h2><button class="btn dark" onclick="closePanel()">×</button></div><p class="muted">Date: '+new Date(o.created_at).toLocaleString('fr-MA')+'</p><h3>👤 Informations saisies par le client</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px">'+field('Nom complet',o.customer_name)+field('Téléphone',o.phone)+field('Ville',o.city)+field('Adresse de livraison',o.address)+'</div>'+(customerNote?'<div style="margin-top:10px">'+field('Note du client',customerNote)+'</div>':'')+waButton+'<h3 style="margin-top:20px">🛍 Articles commandés</h3><div class="items">'+(items||[]).map(i=>'<div class="item" style="padding:12px;border-bottom:1px solid #eee;display:flex;gap:12px;align-items:center">'+(itemPhoto(i)?'<img src="'+esc(itemPhoto(i))+'" alt="'+esc(i.product_name)+'" style="width:86px;height:100px;object-fit:cover;border-radius:9px">':'')+'<div style="flex:1"><b>'+esc(i.product_name)+'</b><div class="muted" style="margin-top:5px">Quantité: '+i.quantity+' · Prix unitaire: '+money(i.unit_price)+(i.size?' · Taille: '+esc(i.size):'')+(i.color?' · Couleur: '+esc(i.color):'')+'</div></div><b>'+money(Number(i.unit_price||0)*Number(i.quantity||0))+'</b></div>').join('')||'<p class="muted">Aucun article enregistré.</p>'+'</div><h3 style="margin-top:20px">💰 Récapitulatif</h3><div style="padding:14px;background:#fff;border:1px solid #eee;border-radius:12px"><p>Sous-total: <b>'+money(o.subtotal)+'</b></p><p>Livraison: <b>'+money(o.shipping)+'</b></p><p style="font-size:18px">Total à payer: <b>'+money(o.total)+'</b></p></div><label style="display:block;margin-top:18px"><b>Statut de la commande</b><select class="input" id="orderStatus"><option value="pending">En attente</option><option value="confirmed">Confirmée</option><option value="shipped">Expédiée</option><option value="delivered">Livrée</option><option value="cancelled">Annulée</option></select></label><button class="btn" onclick="updateOrderStatus(&quot;'+o.id+'&quot;)">💾 Enregistrer le statut</button>';
-document.querySelector('#orderStatus').value=o.status||'pending';
-panel.classList.add('open')
-}
-async function updateOrderStatus(id){const status=document.querySelector('#orderStatus').value;const {error}=await sb.from('orders').update({status}).eq('id',id);if(error)return alert(error.message);closePanel();loadOrders();alert('Statut mis à jour ✅')}
-async function adminCategories(){const s=(await sb.auth.getSession()).data.session;if(!s){location.hash='#admin';return}const {data:isA}=await sb.from('admin_users').select('user_id').eq('user_id',s.user.id).maybeSingle();if(!isA){location.hash='#admin';return}const {data:list,error}=await sb.from('categories').select('*').order('sort_order').order('name');app.innerHTML='<section class="section wrap admin" style="display:block"><div class="adminHead"><h1>🏷 Catégories</h1><a class="btn dark" href="#admin">← Dashboard</a></div><div class="modal" style="max-width:760px;margin:20px 0"><h2>Ajouter une catégorie</h2><div class="row"><input class="input" id="catName" placeholder="Ex: Chaussures"><input class="input" id="catSort" type="number" value="0" placeholder="Ordre"></div><button class="btn" onclick="saveCategory()">+ Ajouter</button></div><div class="grid">'+(error?'<p class="danger">'+esc(error.message)+'</p>':(list||[]).map(c=>'<article class="card"><div class="body"><h3>'+esc(c.name)+'</h3><p class="muted">Ordre: '+c.sort_order+' · '+(c.is_active?'Active':'Inactive')+'</p><button class="btn" onclick="editCategory(\''+c.id+'\',\''+esc(c.name)+'\','+c.sort_order+')">Modifier</button> <button class="btn dark" onclick="toggleCategory(\''+c.id+'\','+(!c.is_active)+')">'+(c.is_active?'Désactiver':'Activer')+'</button> <button class="btn dark" onclick="deleteCategory(\''+c.id+'\')">Supprimer</button></div></article>').join('')||'<p class="muted">Aucune catégorie.</p>')+'</div></section>'}
-async function saveCategory(id){const name=(document.querySelector('#catName')?.value||'').trim();const sort=Number(document.querySelector('#catSort')?.value||0);if(!name)return alert('Nom obligatoire.');const q=id?sb.from('categories').update({name,sort_order:sort}).eq('id',id):sb.from('categories').insert({name,sort_order:sort,is_active:true});const {error}=await q;if(error)return alert(error.message);adminCategories()}
-async function editCategory(id,name,sort){app.innerHTML='<section class="section wrap admin" style="display:block"><div class="adminHead"><h1>Modifier catégorie</h1><a class="btn dark" href="#admin/categories">Retour</a></div><div class="modal" style="max-width:700px"><input class="input" id="catName" value="'+esc(name)+'"><input class="input" id="catSort" type="number" value="'+sort+'"><button class="btn" onclick="saveCategory(\''+id+'\')">Enregistrer</button></div></section>'}
-async function toggleCategory(id,value){const {error}=await sb.from('categories').update({is_active:value}).eq('id',id);if(error)return alert(error.message);adminCategories()}
-async function deleteCategory(id){const {count}=await sb.from('products').select('*',{count:'exact',head:true}).eq('category_id',id);if(Number(count||0)>0)return alert('Cette catégorie contient des produits. Désactive-la ou change la catégorie des produits avant suppression.');if(!confirm('Supprimer cette catégorie ?'))return;const {error}=await sb.from('categories').delete().eq('id',id);if(error)return alert(error.message);adminCategories()}
-
-function parseOptions(v){return String(v||'').split(/[,;|\n]+/).map(x=>x.trim()).filter(Boolean)}
 function closePanel(){panel.classList.remove('open');modal.classList.remove('productDetailModal');clearProductUrl();applyPageSeo()}function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
-window.addEventListener('hashchange',render);window.copyProductLink=copyProductLink;window.quickOrder=quickOrder;window.quickVariantStock=quickVariantStock;window.submitQuickOrder=submitQuickOrder;window.openCart=openCart;window.closePanel=closePanel;window.add=add;window.addFromDetails=addFromDetails;window.selectProductImage=selectProductImage;window.setDetailColorImage=setDetailColorImage;window.removeCart=removeCart;window.orderDetails=orderDetails;window.updateOrderStatus=updateOrderStatus;window.saveCategory=saveCategory;window.previewLogo=previewLogo;window.saveSiteVideos=saveSiteVideos;window.removeSiteVideo=removeSiteVideo;window.clearSiteVideos=clearSiteVideos;window.editCategory=editCategory;window.toggleCategory=toggleCategory;window.deleteCategory=deleteCategory;window.adminCategories=adminCategories;window.refreshVariantEditor=refreshVariantEditor;window.updateVariantTotal=updateVariantTotal;window.adminOrders=adminOrders;window.checkout=checkout;window.sendOrder=sendOrder;window.filterCat=filterCat;window.login=login;window.logout=logout;window.shop=shop;
-save();render();load().catch(e=>{console.error('Moustapha Shop initialization failed:',e);const box=document.querySelector('#shopLoadNotice');if(box)box.innerHTML='<div class="msg danger"><b>Erreur de chargement de la boutique</b><p>'+esc(e?.message||String(e))+'</p><button class="btn" onclick="load()">Réessayer</button></div>';else app.innerHTML='<section class="section wrap"><div class="msg danger">Erreur de chargement : '+esc(e?.message||String(e))+'</div></section>';});
+window.addEventListener('hashchange',render);window.copyProductLink=copyProductLink;window.quickOrder=quickOrder;window.quickVariantStock=quickVariantStock;window.submitQuickOrder=submitQuickOrder;window.openCart=openCart;window.closePanel=closePanel;window.add=add;window.addFromDetails=addFromDetails;window.selectProductImage=selectProductImage;window.setDetailColorImage=setDetailColorImage;window.removeCart=removeCart;window.checkout=checkout;window.sendOrder=sendOrder;window.filterCat=filterCat;window.shop=shop;
+save();render();load().catch(e=>{console.error('Moustapha Shop initialization failed:',e);const box=document.querySelector('#shopLoadNotice');if(box)box.innerHTML='<div class="msg danger"><b>Erreur de chargement de la boutique</b><p>'+esc(e?.message||String(e))+'</p><button class="btn" onclick="load()">Réessayer</button></div>';else app.innerHTML='<section class="section wrap"><div class="msg danger">Erreur de chargement : '+esc(e?.message||String(e))+'</div></section>';});startShopAutoRefresh();
 </script></body></html>
 
