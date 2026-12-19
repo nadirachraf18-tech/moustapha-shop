@@ -112,8 +112,8 @@ async function syncMetaProductIds(env, ids) {
     if (!product) requests.push({ method: "DELETE", retailer_id: id });
     else {
       const request = metaProductPayload(product, env);
-      if (request.data.image_url) requests.push(request);
-      else console.warn("Meta Catalog sync skipped product without a public image URL:", id);
+      if (request.data.image_url || request.data.availability === "out of stock") requests.push(request);
+      else console.warn("Meta Catalog sync skipped active product without a public image URL:", id);
     }
   }
   if (!requests.length) return { skipped: true, reason: "No products with valid image URLs" };
@@ -130,7 +130,7 @@ async function syncAllMetaProducts(env) {
   let skipped = 0;
   const requests = results.map(product => {
     const request = metaProductPayload(product, env);
-    if (!request.data.image_url) { skipped++; return null; }
+    if (!request.data.image_url && request.data.availability !== "out of stock") { skipped++; return null; }
     return request;
   }).filter(Boolean);
   const batches = [];
