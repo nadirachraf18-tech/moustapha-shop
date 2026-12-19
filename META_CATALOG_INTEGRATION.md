@@ -12,7 +12,7 @@ Add these Worker settings to the same environment that serves the production API
 | `META_ACCESS_TOKEN` | Secret | A long-lived System User access token; never commit it |
 | `META_GRAPH_API_VERSION` | Variable | `v27.0` (optional; default is `v27.0`) |
 | `META_SITE_URL` | Variable | `https://www.moustapha.shop` |
-| `META_SITE_PATH` | Variable | `/moustapha-shop` |
+
 
 The token needs the Meta permissions required to manage the business-owned catalog, including `catalog_management` and `business_management`, and the System User must have the catalog's MANAGE task. Confirm that the app/business has the required Marketing API access level.
 
