@@ -62,8 +62,8 @@ function metaProductPayload(product, env) {
   const currentPrice = Math.max(0, Number(product.price) || 0);
   const oldPrice = Math.max(0, Number(product.old_price) || 0);
   const hasSalePrice = oldPrice > currentPrice;
-  const productPath = String(env.META_SITE_PATH || "/moustapha-shop").replace(/\/$/, "");
-  const productUrl = siteUrl + productPath + "/products/" + encodeURIComponent(String(product.id));
+  const productUrl = new URL(siteUrl);
+  productUrl.searchParams.set("product", String(product.id));
   const data = {
     name: String(product.name || "").slice(0, 200),
     description: String(product.description || "").slice(0, 9999),
@@ -379,7 +379,7 @@ export default {
             access_token_configured: Boolean(env.META_ACCESS_TOKEN),
             graph_api_version: env.META_GRAPH_API_VERSION || "v27.0",
             site_url_configured: Boolean(env.META_SITE_URL),
-            site_path: env.META_SITE_PATH || "/moustapha-shop"
+            product_url_format: "site root with ?product={id}"
           });
         }
         if (path === "/api/admin/meta-catalog/sync" && request.method === "POST") {
