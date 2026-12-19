@@ -45,8 +45,104 @@ async function getAdmin(request, env) {
   return row;
 }
 
+function metaCatalogConfigured(env) {
+  return Boolean(env.META_CATALOG_ID && env.META_ACCESS_TOKEN);
+}
+function metaProductPayload(product, env) {
+  const images = parseJson(product.images, []);
+  const firstImage = images[0];
+  let imageUrl = typeof firstImage === "string" ? firstImage : (firstImage?.url || firstImage?.src || "");
+  const siteUrl = String(env.META_SITE_URL || "https://www.moustapha.shop").replace(/\/+$/, "");
+  if (imageUrl && !/^https?:\/\//i.test(imageUrl)) imageUrl = new URL(imageUrl, siteUrl).toString();
+  const variants = parseJson(product.variant_stock, {});
+  const variantValues = Object.values(variants || {}).map(Number).filter(Number.isFinite);
+  const inventory = variantValues.length ? variantValues.reduce((total, value) => total + Math.max(0, value), 0) : Math.max(0, Number(product.stock) || 0);
+  const active = Boolean(product.is_active) && !Boolean(product.is_demo);
+  const available = active && inventory > 0;
+  const currentPrice = Math.max(0, Number(product.price) || 0);
+  const oldPrice = Math.max(0, Number(product.old_price) || 0);
+  const hasSalePrice = oldPrice > currentPrice;
+  const productPath = String(env.META_SITE_PATH || "/moustapha-shop").replace(/\/$/, "");
+  const productUrl = siteUrl + productPath + "/products/" + encodeURIComponent(String(product.id));
+  const data = {
+    name: String(product.name || "").slice(0, 200),
+    description: String(product.description || "").slice(0, 9999),
+    url: productUrl,
+    price: (hasSalePrice ? oldPrice : currentPrice).toFixed(2) + " MAD",
+    currency: "MAD",
+    availability: available ? "in stock" : "out of stock",
+    condition: "new",
+    brand: "Moustapha Shop",
+    inventory,
+    product_type: String(product.category_name || "Vêtements femme"),
+    item_sub_type: "CLOTHING"
+  };
+  if (imageUrl) data.image_url = imageUrl;
+  if (hasSalePrice) data.sale_price = currentPrice.toFixed(2) + " MAD";
+  const colors = parseJson(product.colors, []);
+  const sizes = parseJson(product.sizes, []);
+  if (Array.isArray(colors) && colors.length) data.color = colors.join(", ").slice(0, 200);
+  if (Array.isArray(sizes) && sizes.length) data.size = sizes.join(", ").slice(0, 200);
+  return { method: "UPDATE", retailer_id: String(product.id), data };
+}
+async function sendMetaCatalogBatch(env, requests) {
+  if (!metaCatalogConfigured(env)) return { configured: false, skipped: true, reason: "META_CATALOG_ID or META_ACCESS_TOKEN is missing" };
+  if (!requests.length) return { configured: true, handles: [], validation_status: [] };
+  const version = String(env.META_GRAPH_API_VERSION || "v27.0").replace(/^\/?/, "");
+  const endpoint = `https://graph.facebook.com/${version}/${encodeURIComponent(env.META_CATALOG_ID)}/items_batch`;
+  const body = new URLSearchParams();
+  body.set("access_token", env.META_ACCESS_TOKEN);
+  body.set("item_type", "PRODUCT_ITEM");
+  body.set("allow_upsert", "true");
+  body.set("requests", JSON.stringify(requests));
+  const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || result.error) throw new Error(result.error?.message || `Meta Catalog API returned HTTP ${response.status}`);
+  return { configured: true, ...result };
+}
+async function syncMetaProductIds(env, ids) {
+  if (!metaCatalogConfigured(env) || !ids.length) return { skipped: true };
+  const uniqueIds = [...new Set(ids.map(String))];
+  const marks = uniqueIds.map(() => "?").join(",");
+  const { results = [] } = await env.DB.prepare("SELECT p.*,c.name AS category_name FROM products p LEFT JOIN categories c ON c.id=p.category_id WHERE p.id IN (" + marks + ")").bind(...uniqueIds).all();
+  const byId = new Map(results.map(product => [String(product.id), product]));
+  const requests = [];
+  for (const id of uniqueIds) {
+    const product = byId.get(id);
+    if (!product) requests.push({ method: "DELETE", retailer_id: id });
+    else {
+      const request = metaProductPayload(product, env);
+      if (request.data.image_url) requests.push(request);
+      else console.warn("Meta Catalog sync skipped product without a public image URL:", id);
+    }
+  }
+  if (!requests.length) return { skipped: true, reason: "No products with valid image URLs" };
+  return sendMetaCatalogBatch(env, requests);
+}
+function scheduleMetaSync(ctx, promise) {
+  const task = Promise.resolve(promise).catch(error => console.error("Meta Catalog sync failed:", String(error?.message || error)));
+  if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(task);
+  else void task;
+}
+async function syncAllMetaProducts(env) {
+  if (!metaCatalogConfigured(env)) return { configured: false, error: "Set META_CATALOG_ID and META_ACCESS_TOKEN in Cloudflare Worker settings first." };
+  const { results = [] } = await env.DB.prepare("SELECT p.*,c.name AS category_name FROM products p LEFT JOIN categories c ON c.id=p.category_id ORDER BY p.created_at DESC").all();
+  let skipped = 0;
+  const requests = results.map(product => {
+    const request = metaProductPayload(product, env);
+    if (!request.data.image_url) { skipped++; return null; }
+    return request;
+  }).filter(Boolean);
+  const batches = [];
+  for (let i = 0; i < requests.length; i += 200) {
+    const result = await sendMetaCatalogBatch(env, requests.slice(i, i + 200));
+    batches.push({ handles: result.handles || [], validation_status: result.validation_status || [] });
+  }
+  return { configured: true, total: results.length, submitted: requests.length, skipped_missing_image: skipped, batches };
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: {
       "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS",
@@ -166,6 +262,7 @@ export default {
           }
           throw error;
         }
+        scheduleMetaSync(ctx, syncMetaProductIds(env, preparedItems.map(item => item.product_id)));
         return json({ order_number: orderNumber, subtotal, shipping: safeShipping, total }, 201);
       }
 
@@ -274,6 +371,21 @@ export default {
       if (path.startsWith("/api/admin/")) {
         const admin = await getAdmin(request, env);
         if (!admin) return json({ error: "Unauthorized" }, 401);
+
+        if (path === "/api/admin/meta-catalog/status" && request.method === "GET") {
+          return json({
+            configured: metaCatalogConfigured(env),
+            catalog_id_configured: Boolean(env.META_CATALOG_ID),
+            access_token_configured: Boolean(env.META_ACCESS_TOKEN),
+            graph_api_version: env.META_GRAPH_API_VERSION || "v27.0",
+            site_url_configured: Boolean(env.META_SITE_URL),
+            site_path: env.META_SITE_PATH || "/moustapha-shop"
+          });
+        }
+        if (path === "/api/admin/meta-catalog/sync" && request.method === "POST") {
+          const result = await syncAllMetaProducts(env);
+          return json(result, result.error ? 503 : 200);
+        }
 
         if (path === "/api/admin/media" && request.method === "POST") {
           if (!env.MEDIA) return json({ error: "Stockage R2 non configuré" }, 503);
@@ -386,6 +498,7 @@ export default {
               p.category_id || null,Math.max(0,Number(p.stock)||0),arr(p.images),p.video_url || null,arr(p.colors),arr(p.sizes),
               p.is_active === false ? 0 : 1,p.is_new ? 1 : 0,p.is_featured ? 1 : 0,p.is_demo ? 1 : 0,
               JSON.stringify(p.variant_stock || {}),arr(p.videos),JSON.stringify(p.color_images || {})).run();
+          scheduleMetaSync(ctx, syncMetaProductIds(env, [id]));
           return json({ ok: true, id }, 201);
         }
         const productMatch = path.match(/^\/api\/admin\/products\/([^/]+)$/);
@@ -403,11 +516,13 @@ export default {
               p.is_active === false ? 0 : 1,p.is_new ? 1 : 0,p.is_featured ? 1 : 0,p.is_demo ? 1 : 0,
               JSON.stringify(p.variant_stock || {}),arr(p.videos),JSON.stringify(p.color_images || {}),id).run();
           if (!result.meta?.changes) return json({ error: "Product not found" }, 404);
+          scheduleMetaSync(ctx, syncMetaProductIds(env, [id]));
           return json({ ok: true });
         }
         if (productMatch && request.method === "DELETE") {
           const result = await env.DB.prepare("DELETE FROM products WHERE id=?").bind(productMatch[1]).run();
           if (!result.meta?.changes) return json({ error: "Product not found" }, 404);
+          scheduleMetaSync(ctx, sendMetaCatalogBatch(env, [{ method: "DELETE", retailer_id: String(productMatch[1]) }]));
           return json({ ok: true });
         }
         return json({ error: "Not found" }, 404);
