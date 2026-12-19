@@ -23,7 +23,7 @@ The token needs the Meta permissions required to manage the business-owned catal
 - Order submission: affected products are re-read from D1 after the order transaction, then their latest availability/inventory is sent to Meta.
 - Existing inventory: run the initial sync endpoint after setting the Worker variables.
 
-Product retailer IDs remain the D1 product IDs so the existing Meta Pixel `content_ids` continue matching the catalog IDs. Product images must be public HTTPS URLs. Products without a public image URL are skipped and counted by the initial sync response.
+Product retailer IDs remain the D1 product IDs so the existing Meta Pixel `content_ids` continue matching the catalog IDs. Product images should be public HTTPS URLs. Active products without a public image URL are skipped and counted by the initial sync response; already-unavailable products can still be marked out of stock.
 
 The current implementation sends one catalog item per product. Colors and sizes are sent as product attributes; it does not split each size/color combination into a separate catalog item. This keeps the current Pixel content IDs stable.
 
