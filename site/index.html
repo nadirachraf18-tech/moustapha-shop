@@ -998,6 +998,28 @@ header{z-index:30}
  .productActions .btn{min-height:38px}
 }
 
+
+/* Correct daytime / light appearance */
+body:not(.dark-mode){background:#fff!important;color:#171116!important;color-scheme:light}
+body:not(.dark-mode) .top{background:#fff!important;color:#4b3b43!important;border-color:#f0e6eb!important}
+body:not(.dark-mode) .topbar{color:#6c5962!important}
+body:not(.dark-mode) header{background:rgba(255,255,255,.98)!important;color:#21171c!important;border-color:#eee4e9!important;box-shadow:0 4px 18px rgba(30,15,22,.06)!important}
+body:not(.dark-mode) .actions{color:#21171c!important}
+body:not(.dark-mode) .action{color:#352630!important}
+body:not(.dark-mode) .themeToggle{background:#fff!important;color:#3b2932!important;border:1px solid #eadde3!important}
+body:not(.dark-mode) .search{background:#fff!important;border-color:#eadde3!important}
+body:not(.dark-mode) .search input{background:#fff!important;color:#21171c!important}
+body:not(.dark-mode) .nav{background:#fff!important;color:#30242b!important;border-color:#eee4e9!important}
+body:not(.dark-mode) .navin a{color:#30242b!important}
+body:not(.dark-mode) .navin a.active{background:var(--ms-pink,#ed2870)!important;color:#fff!important}
+body:not(.dark-mode) .categories,body:not(.dark-mode) main,body:not(.dark-mode) .section{background:#fff!important;color:#21171c!important}
+body:not(.dark-mode) .sectionTitle h1,body:not(.dark-mode) .sectionTitle h2,body:not(.dark-mode) .body h3,body:not(.dark-mode) .cat b{color:#21171c!important}
+body:not(.dark-mode) .card{background:#fff!important;border-color:#f0e6eb!important}
+body:not(.dark-mode) .pic{background:#f4f1f2!important}
+body:not(.dark-mode) .shopTools input,body:not(.dark-mode) .shopTools select,body:not(.dark-mode) .input,body:not(.dark-mode) textarea,body:not(.dark-mode) select{background:#fff!important;color:#21171c!important;border-color:#e5dbe0!important}
+body:not(.dark-mode) .modal{background:#fff!important;color:#21171c!important}
+body:not(.dark-mode) .siteFooter{background:#171116!important;color:#fff!important}
+
 </style></head><body><noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1891584638682054&ev=PageView&noscript=1"/></noscript>
 <div class="top"><div class="wrap topbar"><div class="topitems"><div class="topitem"><span class="pink">♧</span> Livraison partout au Maroc</div><div class="topitem"><span class="pink">↻</span> Échange & retour facile</div><div class="topitem"><span class="pink">♡</span> Paiement à la livraison</div></div><div>Suivez-nous : Instagram · TikTok · Facebook</div></div></div>
 <header><div class="wrap bar"><a class="logo" href="#/"><img class="logoimg" src="./logo.svg?v=5" alt="Moustapha Shop" id="siteLogo"></a><div class="search"><input placeholder="Rechercher un produit..." oninput="searchProducts(this.value)"><button>⌕</button></div><div class="actions"><a class="action" href="https://moustapha-shop-api.nadirachraf18.workers.dev/admin" target="_blank" rel="noopener"><b>♙</b><span>Compte / Admin</span></a><div class="action"><b>♡</b><span>Favoris</span></div><button class="themeToggle" id="themeToggle" type="button" onclick="toggleSiteTheme()" aria-label="Changer le thème">🌙 <span>Mode nuit</span></button><button class="cartbtn" onclick="openCart()">🛒 <span id="count">0</span></button></div></div></header>
