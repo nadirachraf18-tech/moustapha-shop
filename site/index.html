@@ -1176,9 +1176,71 @@ body.dark-mode .fashionPrice .price{color:#ff5c96!important}
  .fashionProductInfo .productActions .btn{font-size:11px!important}
 }
 
+
+/* Final visual cleanup: header alignment, image framing and spacing */
+.fashionHeader{position:sticky!important;top:0!important;z-index:80!important}
+.fashionHeader .bar{height:82px!important;min-height:82px!important;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;gap:clamp(12px,2vw,30px)!important;padding:10px 4%!important}
+.fashionHeader .logo{flex:0 0 220px!important;margin:0 auto 0 0!important;min-width:0!important}
+.fashionHeader .logoimg{display:block!important;width:205px!important;height:58px!important;max-width:100%!important;object-fit:contain!important;object-position:left center!important}
+.fashionHeader .search{position:relative!important;inset:auto!important;top:auto!important;right:auto!important;transform:none!important;display:flex!important;flex:1 1 430px!important;width:auto!important;max-width:480px!important;min-width:180px!important;height:46px!important;margin:0 auto!important;border:1px solid #eadde3!important;border-radius:24px!important;background:#fff!important;box-shadow:none!important;overflow:hidden!important}
+.fashionHeader .search input{flex:1!important;min-width:0!important;height:100%!important;padding:0 17px!important;background:#fff!important;color:#211c20!important;font-size:14px!important;border:0!important;outline:0!important}
+.fashionHeader .search button{flex:0 0 54px!important;height:100%!important;width:54px!important;border:0!important;border-radius:0!important;background:#d91e63!important;color:#fff!important;font-size:23px!important}
+.fashionHeader .actions{flex:0 0 auto!important;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-end!important;gap:clamp(8px,1.2vw,18px)!important;margin:0 0 0 auto!important;white-space:nowrap!important}
+.fashionHeader .headerIcon{flex:0 0 40px!important;width:40px!important;height:44px!important;min-width:40px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;color:#fff!important;background:transparent!important;border:0!important;padding:0!important;font-size:23px!important;line-height:1!important;white-space:nowrap!important}
+.fashionHeader .themeToggle{font-size:21px!important}
+.fashionHeader .themeToggle span{display:none!important}
+.fashionHeader .cartIcon{font-size:21px!important}
+.fashionHeader .cartIcon span{right:-3px!important;top:0!important}
+.fashionHeader .mobileSearchToggle{display:none!important}
+.nav{position:relative!important;z-index:79!important;display:block!important;background:#fff!important;color:#211c20!important;border-top:1px solid #f3edf0!important;box-shadow:0 3px 10px #00000008!important}
+.navin{height:48px!important;min-height:48px!important;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;gap:clamp(4px,1vw,16px)!important;padding:0 4%!important;max-width:1200px!important;margin:auto!important;overflow-x:auto!important;scrollbar-width:none!important}
+.navin::-webkit-scrollbar{display:none}
+.navin a{flex:0 0 auto!important;padding:10px 15px!important;color:#211c20!important;background:transparent!important;border-radius:0!important;font-size:12px!important;letter-spacing:.3px!important;white-space:nowrap!important}
+.navin a.active,.navin a:hover{background:#d91e63!important;color:#fff!important}
+.fashionListing{padding-top:0!important}
+.fashionListingHead{margin:22px 0 5px!important}
+.fashionListingHead h1{margin-top:0!important}
+.fashionCategoryBar{margin-top:14px!important;margin-bottom:0!important}
+.fashionGrid{padding-top:22px!important}
+.fashionCard .pic{aspect-ratio:3/4!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;background:#faf7f8!important}
+.fashionCard .pic img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center center!important}
+.fashionCard .pic>span:not(.outStockBadge){font-size:12px;color:#8b7d84}
+.fashionCard .outStockBadge{position:absolute;left:8px;top:8px}
+.fashionProductInfo h3{line-height:1.4!important;overflow-wrap:anywhere!important}
+.fashionProductInfo .productActions .btn{cursor:pointer!important}
+body.dark-mode .nav{background:#171417!important;border-color:#30262c!important}
+body.dark-mode .navin a{color:#f6eef2!important}
+body.dark-mode .navin a.active,body.dark-mode .navin a:hover{background:#d91e63!important;color:#fff!important}
+body.dark-mode .fashionCard .pic{background:#211a1f!important}
+@media(max-width:900px){
+ .fashionHeader .bar{gap:10px!important}
+ .fashionHeader .logo{flex-basis:170px!important}
+ .fashionHeader .logoimg{width:165px!important}
+ .fashionHeader .actions{gap:5px!important}
+ .fashionHeader .headerIcon{flex-basis:34px!important;min-width:34px!important;width:34px!important}
+}
+@media(max-width:700px){
+ .fashionHeader .bar{height:66px!important;min-height:66px!important;padding:8px 4%!important;gap:8px!important}
+ .fashionHeader .logo{flex:1 1 auto!important;min-width:0!important;margin-right:auto!important}
+ .fashionHeader .logoimg{width:145px!important;height:46px!important}
+ .fashionHeader .search{display:none!important;position:absolute!important;top:66px!important;left:4%!important;right:4%!important;width:92%!important;max-width:none!important;height:44px!important;margin:0!important;z-index:90!important}
+ .fashionHeader .search.search-open{display:flex!important}
+ .fashionHeader .mobileSearchToggle{display:inline-flex!important}
+ .fashionHeader .actions{gap:2px!important;margin-left:auto!important}
+ .fashionHeader .headerIcon{flex:0 0 31px!important;width:31px!important;min-width:31px!important;height:38px!important;font-size:19px!important}
+ .fashionHeader .themeToggle{font-size:18px!important}
+ .fashionHeader .cartIcon{font-size:18px!important}
+ .navin{height:43px!important;min-height:43px!important;justify-content:flex-start!important;gap:3px!important;padding:0 4%!important}
+ .navin a{padding:8px 11px!important;font-size:10px!important}
+ .fashionListingHead{margin-top:20px!important}
+ .fashionListingHead h1{font-size:24px!important}
+ .fashionGrid{padding-top:18px!important}
+ .fashionCard .pic{aspect-ratio:3/4!important}
+}
+
 </style></head><body><noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1891584638682054&ev=PageView&noscript=1"/></noscript>
 <div class="top"><div class="wrap topbar"><div class="topitems"><div class="topitem"><span class="pink">♧</span> Livraison partout au Maroc</div><div class="topitem"><span class="pink">↻</span> Échange & retour facile</div><div class="topitem"><span class="pink">♡</span> Paiement à la livraison</div></div><div>Suivez-nous : Instagram · TikTok · Facebook</div></div></div>
-<header class="fashionHeader"><div class="wrap bar"><a class="logo" href="#/" aria-label="Moustapha Shop"><img class="logoimg" src="./logo.svg?v=5" alt="Moustapha Shop" id="siteLogo"></a><div class="search"><input placeholder="Rechercher un produit..." oninput="searchProducts(this.value)"><button type="button" onclick="searchProducts(document.querySelector('header .search input').value)">⌕</button></div><div class="actions"><button class="headerIcon wishlistIcon" type="button" aria-label="Favoris" onclick="showWishlist()">♡</button><a class="headerIcon accountIcon" href="https://moustapha-shop-api.nadirachraf18.workers.dev/admin" target="_blank" rel="noopener" aria-label="Compte et administration">♙</a><button class="headerIcon themeToggle" id="themeToggle" type="button" onclick="toggleSiteTheme()" aria-label="Mode nuit">🌙</button><button class="headerIcon cartIcon" type="button" aria-label="Panier" onclick="openCart()">🛍️ <span id="count">0</span></button></div></div></header>
+<header class="fashionHeader"><div class="wrap bar"><a class="logo" href="#/" aria-label="Moustapha Shop"><img class="logoimg" src="./logo.svg?v=5" alt="Moustapha Shop" id="siteLogo"></a><div class="search"><input placeholder="Rechercher un produit..." oninput="searchProducts(this.value)"><button type="button" aria-label="Rechercher" onclick="searchProducts(document.querySelector('header .search input').value)">⌕</button></div><div class="actions"><button class="headerIcon mobileSearchToggle" type="button" aria-label="Rechercher" onclick="document.querySelector('header .search').classList.toggle('search-open');document.querySelector('header .search input').focus()">⌕</button><button class="headerIcon wishlistIcon" type="button" aria-label="Favoris" onclick="showWishlist()">♡</button><a class="headerIcon accountIcon" href="https://moustapha-shop-api.nadirachraf18.workers.dev/admin" target="_blank" rel="noopener" aria-label="Compte et administration">♙</a><button class="headerIcon themeToggle" id="themeToggle" type="button" onclick="toggleSiteTheme()" aria-label="Mode nuit">🌙</button><button class="headerIcon cartIcon" type="button" aria-label="Panier" onclick="openCart()">🛍️ <span id="count">0</span></button></div></div></header>
 <div class="nav"><div class="wrap navin"><a href="#/" class="active">Accueil</a><a href="#shop">Nouveautés</a><a href="#shop">Promotions</a><a href="#contact">À propos</a><a href="#contact">Contact</a></div></div>
 <main id="app"></main>
 <footer class="siteFooter" id="siteFooter"><div class="wrap siteFooterInner"><div><b>MOUSTAPHA SHOP</b><div style="font-size:13px;color:#cdbfc7;margin-top:5px">Mode féminine · Livraison partout au Maroc</div></div><div style="display:flex;gap:18px;flex-wrap:wrap"><a href="/privacy-policy">Politique de confidentialité</a><a href="#contact">Contact</a><a href="#shop">Boutique</a></div><small style="color:#b9aab2">© 2026 Moustapha Shop. Tous droits réservés.</small></div></footer>
@@ -1192,7 +1254,7 @@ function setSiteTheme(mode){
  const dark=mode==='dark';
  document.body.classList.toggle('dark-mode',dark);
  const b=document.querySelector('#themeToggle');
- if(b){b.innerHTML=dark?'☀️ <span>Mode jour</span>':'🌙 <span>Mode nuit</span>';b.setAttribute('aria-label',dark?'Activer le mode jour':'Activer le mode nuit');}
+ if(b){b.textContent=dark?'☀️':'🌙';b.setAttribute('aria-label',dark?'Activer le mode jour':'Activer le mode nuit');b.title=dark?'Mode jour':'Mode nuit';}
 }
 function toggleSiteTheme(){
  const next=document.body.classList.contains('dark-mode')?'light':'dark';
