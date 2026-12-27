@@ -1107,9 +1107,78 @@ body.dark-mode .fashionProductInfo .productActions .fashionView{background:#1714
  .fashionProductInfo .productActions .btn{width:100%}
 }
 
+
+/* Styling aligned with the supplied Moustapha Shop reference */
+.fashionHeader{background:#111013!important;color:#fff!important;border:0!important;box-shadow:none!important}
+.fashionHeader .bar{height:76px;display:flex;align-items:center;gap:16px;padding:10px 4%;max-width:1440px}
+.fashionHeader .logo{margin-right:auto;display:flex;align-items:center}
+.fashionHeader .logoimg{width:205px;height:55px;object-fit:contain;object-position:left center;filter:none!important}
+.fashionHeader .search{display:flex;flex:0 1 360px;margin:0;border:1px solid #4b4248;border-radius:0;overflow:hidden;background:#fff}
+.fashionHeader .search input{padding:10px 13px;font-size:13px;border-radius:0}
+.fashionHeader .search button{width:42px;border-radius:0;background:#d91e63!important}
+.fashionHeader .actions{display:flex;align-items:center;gap:13px;margin-left:8px}
+.fashionHeader .headerIcon{width:42px;height:42px;display:inline-flex;align-items:center;justify-content:center;position:relative;border:0;border-radius:0;background:transparent!important;color:#fff!important;font-size:23px;line-height:1;text-decoration:none;cursor:pointer;padding:0;box-shadow:none!important}
+.fashionHeader .cartIcon{font-size:21px}
+.fashionHeader .cartIcon span{position:absolute;right:-3px;top:0;background:#d91e63;color:#fff;border-radius:50%;font-size:10px;font-weight:700;width:16px;height:16px;display:grid;place-items:center}
+.fashionHeader .themeToggle{font-size:19px}
+.nav{background:#111013!important;color:#fff!important;border:0!important}
+.navin{height:44px;justify-content:center;gap:6px;padding:0 4% 8px}
+.navin a{padding:8px 14px;border-radius:0;font-size:12px;font-weight:500;letter-spacing:.2px;color:#fff!important}
+.navin a.active,.navin a:hover{background:#d91e63!important;color:#fff!important}
+.fashionListing{width:100%;max-width:none;margin:0 auto 50px;padding:0 4%}
+.fashionListingHead{margin:30px 0 7px}
+.fashionBrandline{display:none}
+.fashionListingHead h1{font-family:Arial,sans-serif;font-size:30px;font-weight:700;letter-spacing:0;margin:0 0 5px}
+.fashionListingHead p{font-size:14px;color:#8a7c83}
+.fashionCategoryBar{justify-content:center;gap:8px;margin:20px 0 4px}
+.fashionCategoryBar .chip{padding:9px 15px;border:1px solid #f3bfd2;border-radius:0;background:#fdf0f5!important;color:#d91e63!important;font-size:12px;text-transform:none;letter-spacing:0}
+.fashionCategoryBar .chip.active,.fashionCategoryBar .chip:hover{background:#211c20!important;color:#fff!important;border-color:#211c20}
+.fashionGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:22px 10px!important;padding:28px 0!important}
+.fashionCard{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.fashionCard .pic{aspect-ratio:3/4!important;height:auto!important;background:#fdf0f5!important;border-radius:0!important}
+.fashionCard .pic img{object-fit:cover}
+.wishButton{top:8px;right:8px;bottom:auto;width:36px;height:36px;border-radius:50%;background:#fff;color:#d91e63;font-size:20px}
+.fashionProductInfo{padding:8px 0 0!important}
+.fashionSwatches{margin-bottom:5px}
+.fashionProductInfo h3{font-size:14px!important;font-weight:500!important;text-transform:none;letter-spacing:0;min-height:0!important;margin-bottom:3px!important}
+.fashionPrice .price{font-size:16px!important;color:var(--ms-pink,#d91e63)!important}
+.fashionProductInfo .productActions{display:block!important;margin-top:6px}
+.fashionProductInfo .productActions .btn{width:100%;min-height:38px;padding:9px 10px!important;margin:0!important;border:0!important;border-radius:0!important;background:#d91e63!important;color:#fff!important;font-size:12px!important;letter-spacing:0;text-transform:none}
+.fashionProductInfo .productActions .fashionView{display:none}
+.fashionFilterRow{max-width:100%;margin-top:15px}
+.shopTools.filters-open{display:grid!important}
+body.dark-mode .fashionHeader,body.dark-mode .nav{background:#111013!important}
+body.dark-mode .fashionListing{background:#141114!important}
+body.dark-mode .fashionListingHead h1,body.dark-mode .fashionProductInfo h3,body.dark-mode .fashionProductInfo h3 a{color:#f6eef2!important}
+body.dark-mode .fashionListingHead p{color:#c6b7c0!important}
+body.dark-mode .fashionCategoryBar .chip{background:#261c22!important;color:#f6a6c2!important;border-color:#5c3044!important}
+body.dark-mode .fashionCategoryBar .chip.active{background:#f6eef2!important;color:#211c20!important}
+body.dark-mode .fashionCard .pic{background:#261c22!important}
+body.dark-mode .fashionPrice .price{color:#ff5c96!important}
+@media(min-width:800px){.fashionGrid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:28px 16px!important}.fashionListing{padding-left:4%;padding-right:4%}}
+@media(max-width:700px){
+ .fashionHeader .bar{height:64px;padding:8px 4%;gap:7px}
+ .fashionHeader .logoimg{width:145px;height:44px}
+ .fashionHeader .search{display:none}
+ .fashionHeader .actions{gap:5px;margin-left:auto}
+ .fashionHeader .headerIcon{width:34px;height:38px;font-size:20px}
+ .fashionHeader .cartIcon{font-size:19px}
+ .navin{height:42px;justify-content:flex-start;gap:4px;padding:0 4% 7px}
+ .navin a{font-size:11px;padding:7px 12px}
+ .fashionListing{padding:0 4%}
+ .fashionListingHead{margin-top:24px}
+ .fashionListingHead h1{font-size:25px}
+ .fashionCategoryBar{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;padding-bottom:7px}
+ .fashionCategoryBar .chip{white-space:nowrap}
+ .fashionGrid{gap:22px 10px!important}
+ .fashionProductInfo h3{font-size:12px!important}
+ .fashionPrice .price{font-size:14px!important}
+ .fashionProductInfo .productActions .btn{font-size:11px!important}
+}
+
 </style></head><body><noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1891584638682054&ev=PageView&noscript=1"/></noscript>
 <div class="top"><div class="wrap topbar"><div class="topitems"><div class="topitem"><span class="pink">♧</span> Livraison partout au Maroc</div><div class="topitem"><span class="pink">↻</span> Échange & retour facile</div><div class="topitem"><span class="pink">♡</span> Paiement à la livraison</div></div><div>Suivez-nous : Instagram · TikTok · Facebook</div></div></div>
-<header class="fashionHeader"><div class="wrap bar"><button class="headerIcon menuToggle" type="button" aria-label="Ouvrir le menu" onclick="document.querySelector('.nav').classList.toggle('nav-open')">☰</button><a class="logo" href="#/" aria-label="Moustapha Shop"><img class="logoimg" src="./logo.svg?v=5" alt="Moustapha Shop" id="siteLogo"></a><div class="search"><input placeholder="Rechercher un produit..." oninput="searchProducts(this.value)"><button type="button" onclick="searchProducts(document.querySelector('.search input').value)">⌕</button></div><div class="actions"><button class="headerIcon searchToggle" type="button" aria-label="Rechercher" onclick="document.querySelector('header .search').classList.toggle('search-open');document.querySelector('header .search input').focus()">⌕</button><a class="headerIcon accountIcon" href="https://moustapha-shop-api.nadirachraf18.workers.dev/admin" target="_blank" rel="noopener" aria-label="Compte et administration">♙</a><button class="headerIcon wishlistIcon" type="button" aria-label="Favoris" onclick="showWishlist()">♡</button><button class="headerIcon themeToggle" id="themeToggle" type="button" onclick="toggleSiteTheme()" aria-label="Changer le thème">☼</button><button class="headerIcon cartIcon" type="button" aria-label="Panier" onclick="openCart()">♧ <span id="count">0</span></button></div></div></header>
+<header class="fashionHeader"><div class="wrap bar"><a class="logo" href="#/" aria-label="Moustapha Shop"><img class="logoimg" src="./logo.svg?v=5" alt="Moustapha Shop" id="siteLogo"></a><div class="search"><input placeholder="Rechercher un produit..." oninput="searchProducts(this.value)"><button type="button" onclick="searchProducts(document.querySelector('header .search input').value)">⌕</button></div><div class="actions"><button class="headerIcon wishlistIcon" type="button" aria-label="Favoris" onclick="showWishlist()">♡</button><a class="headerIcon accountIcon" href="https://moustapha-shop-api.nadirachraf18.workers.dev/admin" target="_blank" rel="noopener" aria-label="Compte et administration">♙</a><button class="headerIcon themeToggle" id="themeToggle" type="button" onclick="toggleSiteTheme()" aria-label="Mode nuit">🌙</button><button class="headerIcon cartIcon" type="button" aria-label="Panier" onclick="openCart()">🛍️ <span id="count">0</span></button></div></div></header>
 <div class="nav"><div class="wrap navin"><a href="#/" class="active">Accueil</a><a href="#shop">Nouveautés</a><a href="#shop">Promotions</a><a href="#contact">À propos</a><a href="#contact">Contact</a></div></div>
 <main id="app"></main>
 <footer class="siteFooter" id="siteFooter"><div class="wrap siteFooterInner"><div><b>MOUSTAPHA SHOP</b><div style="font-size:13px;color:#cdbfc7;margin-top:5px">Mode féminine · Livraison partout au Maroc</div></div><div style="display:flex;gap:18px;flex-wrap:wrap"><a href="/privacy-policy">Politique de confidentialité</a><a href="#contact">Contact</a><a href="#shop">Boutique</a></div><small style="color:#b9aab2">© 2026 Moustapha Shop. Tous droits réservés.</small></div></footer>
