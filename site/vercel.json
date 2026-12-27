@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/admin",
+      "destination": "https://moustapha-shop-api.nadirachraf18.workers.dev/admin"
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": "https://moustapha-shop-api.nadirachraf18.workers.dev/admin/:path*"
+    },
+    {
       "source": "/privacy-policy",
       "destination": "/index.html"
     }
