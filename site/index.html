@@ -1238,10 +1238,17 @@ body.dark-mode .fashionCard .pic{background:#211a1f!important}
  .fashionCard .pic{aspect-ratio:3/4!important}
 }
 
+
+/* Functional navigation and collection page refinements */
+.navin a.active{background:#d91e63!important;color:#fff!important}
+.collectionAllLink{color:#d91e63;text-decoration:underline;font-size:12px}
+.collectionEmpty{grid-column:1/-1;text-align:center;padding:55px 15px;color:#827780;background:#fdf0f5;border:1px solid #f3bfd2}
+body.dark-mode .collectionEmpty{background:#261c22;color:#f6eef2;border-color:#5c3044}
+
 </style></head><body><noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1891584638682054&ev=PageView&noscript=1"/></noscript>
 <div class="top"><div class="wrap topbar"><div class="topitems"><div class="topitem"><span class="pink">♧</span> Livraison partout au Maroc</div><div class="topitem"><span class="pink">↻</span> Échange & retour facile</div><div class="topitem"><span class="pink">♡</span> Paiement à la livraison</div></div><div>Suivez-nous : Instagram · TikTok · Facebook</div></div></div>
 <header class="fashionHeader"><div class="wrap bar"><a class="logo" href="#/" aria-label="Moustapha Shop"><img class="logoimg" src="./logo.svg?v=5" alt="Moustapha Shop" id="siteLogo"></a><div class="search"><input placeholder="Rechercher un produit..." oninput="searchProducts(this.value)"><button type="button" aria-label="Rechercher" onclick="searchProducts(document.querySelector('header .search input').value)">⌕</button></div><div class="actions"><button class="headerIcon mobileSearchToggle" type="button" aria-label="Rechercher" onclick="document.querySelector('header .search').classList.toggle('search-open');document.querySelector('header .search input').focus()">⌕</button><button class="headerIcon wishlistIcon" type="button" aria-label="Favoris" onclick="showWishlist()">♡</button><a class="headerIcon accountIcon" href="https://moustapha-shop-api.nadirachraf18.workers.dev/admin" target="_blank" rel="noopener" aria-label="Compte et administration">♙</a><button class="headerIcon themeToggle" id="themeToggle" type="button" onclick="toggleSiteTheme()" aria-label="Mode nuit">🌙</button><button class="headerIcon cartIcon" type="button" aria-label="Panier" onclick="openCart()">🛍️ <span id="count">0</span></button></div></div></header>
-<div class="nav"><div class="wrap navin"><a href="#/" class="active">Accueil</a><a href="#shop">Nouveautés</a><a href="#shop">Promotions</a><a href="#contact">À propos</a><a href="#contact">Contact</a></div></div>
+<div class="nav"><div class="wrap navin"><a href="#/" data-nav="home">Accueil</a><a href="#new" data-nav="new">Nouveautés</a><a href="#promotions" data-nav="promotions">Promotions</a><a href="#contact" data-nav="contact">À propos</a><a href="#contact" data-nav="contact">Contact</a></div></div>
 <main id="app"></main>
 <footer class="siteFooter" id="siteFooter"><div class="wrap siteFooterInner"><div><b>MOUSTAPHA SHOP</b><div style="font-size:13px;color:#cdbfc7;margin-top:5px">Mode féminine · Livraison partout au Maroc</div></div><div style="display:flex;gap:18px;flex-wrap:wrap"><a href="/privacy-policy">Politique de confidentialité</a><a href="#contact">Contact</a><a href="#shop">Boutique</a></div><small style="color:#b9aab2">© 2026 Moustapha Shop. Tous droits réservés.</small></div></footer>
 <div class="panel" id="panel"><div class="modal" id="modal"></div></div>
@@ -1407,7 +1414,21 @@ function applyProductSeo(p){
  msSetMeta('meta[name="twitter:card"]','name','summary_large_image');msSetMeta('meta[name="twitter:title"]','name',title);msSetMeta('meta[name="twitter:description"]','name',description);msSetMeta('meta[name="twitter:image"]','name',image);
  msSetSchema({"@context":"https://schema.org","@type":"Product","name":p.name||'Produit Moustapha Shop',"description":description,"image":(p.images||[]).filter(Boolean),"brand":{"@type":"Brand","name":"Moustapha Shop"},"offers":{"@type":"Offer","url":url,"priceCurrency":"MAD","price":Number(p.price||0).toFixed(2),"availability":available?"https://schema.org/InStock":"https://schema.org/OutOfStock","itemCondition":"https://schema.org/NewCondition"}});
 }
-function render(){const path=location.pathname.replace(/\/+$/,'')||'/';const hash=location.hash||'#/';applyPageSeo();const footer=document.getElementById('siteFooter');if(footer)footer.style.display=(hash==='#admin'||hash.startsWith('#admin/'))?'none':'block';if(path==='/privacy-policy'){privacyPolicy();return}if(hash==='#admin'||hash.startsWith('#admin/')){location.replace(MS_API.replace('/api','')+'/admin');return;}if(hash==='#shop')return shop();if(hash==='#contact')return contact();if(hash==='#track')return trackOrder();home()}
+function render(){
+ const path=location.pathname.replace(/\/+$/,'')||'/',hash=location.hash||'#/';
+ applyPageSeo();
+ const footer=document.getElementById('siteFooter');
+ if(footer)footer.style.display=(hash==='#admin'||hash.startsWith('#admin/'))?'none':'block';
+ if(path==='/privacy-policy'){privacyPolicy();return}
+ if(hash==='#admin'||hash.startsWith('#admin/')){location.replace(MS_API.replace('/api','')+'/admin');return}
+ document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('active',a.dataset.nav===(hash==='#new'?'new':hash==='#promotions'?'promotions':hash==='#contact'?'contact':hash==='#shop'?'shop':'home')));
+ if(hash==='#shop')return shop();
+ if(hash==='#new')return collectionPage('new');
+ if(hash==='#promotions')return collectionPage('promotions');
+ if(hash==='#contact')return contact();
+ if(hash==='#track')return trackOrder();
+ home();
+}
 function bindHeroVideos(list){
 const video=document.querySelector('#heroProductVideo');if(!video)return;
 let index=0;
@@ -1428,6 +1449,16 @@ function home(){
  app.innerHTML='<div class="wrap" id="shopLoadNotice"></div><section class="fashionListing"><div class="fashionListingHead"><div class="fashionBrandline">MOUSTAPHA SHOP</div><h1>Nouvelle collection</h1><p>Découvrez nos nouveautés mode femme</p></div><div class="fashionCategoryBar"><button class="chip active" data-all-home>Tous</button>'+categoryButtons()+'</div><div id="homegrid" class="grid fashionGrid">'+cards(visible)+'</div></section>';
  document.querySelector('[data-all-home]')?.addEventListener('click',()=>{document.querySelectorAll('.fashionCategoryBar .chip').forEach(x=>x.classList.remove('active'));document.querySelector('[data-all-home]')?.classList.add('active');const g=document.querySelector('#homegrid');if(g)g.innerHTML=cards(products.filter(p=>p.is_active!==false));});
  bindCategoryButtons();
+}
+function collectionPage(type){
+ let list=products.filter(p=>p.is_active!==false);
+ if(type==='promotions')list=list.filter(p=>Number(p.old_price||0)>Number(p.price||0));
+ if(type==='new')list.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+ else list.sort((a,b)=>Number(b.old_price||0)-Number(a.old_price||0));
+ const title=type==='new'?'Nouveautés':'Promotions';
+ const subtitle=type==='new'?'Les dernières pièces ajoutées à notre collection':'Découvrez nos articles à prix réduit';
+ const empty=type==='new'?'Aucune nouveauté disponible pour le moment.':'Aucune promotion active pour le moment.';
+ app.innerHTML='<section class="fashionListing"><div class="fashionListingHead"><h1>'+title+'</h1><p>'+subtitle+'</p></div><div class="fashionFilterRow"><span>'+list.length+' article(s)</span><a href="#shop" class="collectionAllLink">Voir toute la collection</a></div><div id="collectionGrid" class="grid fashionGrid">'+(list.length?cards(list):'<div class="collectionEmpty">'+empty+'</div>')+'</div></section>';
 }
 function shop(){
  app.innerHTML='<section class="fashionListing"><div class="fashionListingHead"><div class="fashionBrandline">MOUSTAPHA SHOP</div><h1>Nos collections</h1><p>Les essentiels de votre dressing</p></div><div class="fashionCategoryBar"><button class="chip active" data-all>Tous</button>'+categoryButtons()+'</div><div class="fashionFilterRow"><span>'+products.length+' articles</span><button type="button" onclick="document.querySelector(&quot;.shopTools&quot;).classList.toggle(&quot;filters-open&quot;)">Filtrer et trier</button></div><div class="shopTools"><input id="shopSearch" placeholder="Rechercher un produit..." oninput="applyShopFilters()"><select id="shopSort" onchange="applyShopFilters()"><option value="new">Plus récents</option><option value="priceAsc">Prix croissant</option><option value="priceDesc">Prix décroissant</option><option value="name">Nom A-Z</option></select><select id="shopSize" onchange="applyShopFilters()"><option value="">Toutes les tailles</option>'+[...new Set(products.flatMap(p=>p.sizes||[]))].map(x=>'<option>'+esc(x)+'</option>').join('')+'</select><select id="shopColor" onchange="applyShopFilters()"><option value="">Toutes les couleurs</option>'+[...new Set(products.flatMap(p=>p.colors||[]))].map(x=>'<option>'+esc(x)+'</option>').join('')+'</select><select id="shopPrice" onchange="applyShopFilters()"><option value="">Tous les prix</option><option value="0-200">Moins de 200 DH</option><option value="200-400">200–400 DH</option><option value="400-999999">Plus de 400 DH</option></select></div><div id="grid" class="grid fashionGrid">'+cards(products.filter(p=>p.is_active!==false))+'</div></section>';
