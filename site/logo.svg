@@ -23,6 +23,6 @@
   <path d="M82 53h68l-14 63H68z" fill="url(#ivoryBag)" stroke="#e5c5d2" stroke-width="1.8"/>
   <path d="M23 60h67" stroke="#ffb2cc" stroke-width="2.5" opacity=".9"/>
   <path d="M84 58h64" stroke="#fff" stroke-width="2.5" opacity=".9"/>
-  <text x="174" y="91" fill="#ed2870" font-family="Georgia, 'Times New Roman', serif" font-size="43" font-weight="700" letter-spacing="1.5">Moustapha</text>
-  <text x="177" y="123" fill="#3a2931" font-family="Arial, sans-serif" font-size="20" font-weight="700" letter-spacing="8">SHOP</text>
+  <text x="174" y="91" fill="#ff4f91" font-family="Georgia, 'Times New Roman', serif" font-size="45" font-weight="700" letter-spacing="1.2">Moustapha</text>
+  <text x="177" y="123" fill="#f2d8a0" font-family="Arial, sans-serif" font-size="19" font-weight="700" letter-spacing="9">SHOP</text>
 </svg>
