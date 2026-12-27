@@ -959,6 +959,45 @@ body.dark-mode .navin a,body.dark-mode .action,body.dark-mode .themeToggle,body.
 body.dark-mode .pic{background:#222}
 body.dark-mode .shopTools input,body.dark-mode .shopTools select{background:#181818;color:#fff;border-color:#444}
 
+
+/* Final refinement based on the supplied minimalist boutique reference */
+:root{color-scheme:light}
+body{background:#fff;color:#14213d}
+header{z-index:30}
+.bar{display:flex;align-items:center;justify-content:space-between}
+.search{flex:1}
+.nav{position:relative;z-index:20}
+.navin a{white-space:nowrap}
+.hero{background:#f5f3f1!important}
+.hero h1{max-width:620px}
+.heroMedia img{width:100%;height:100%;object-fit:cover}
+.heroMediaFallback{display:flex;align-items:center;justify-content:center;flex-direction:column}
+.categories .sectionTitle{display:flex;align-items:center;justify-content:space-between}
+.cat{display:flex;flex-direction:column;align-items:center;gap:9px}
+.catpic{display:flex;align-items:center;justify-content:center}
+.grid{align-items:start}
+.card{min-width:0}
+.pic{display:block;width:100%;background-color:#e9edf2}
+.pic img{display:block}
+.body h3{font-weight:500}
+.old{margin-left:8px;text-decoration:line-through}
+.productActions .btn{min-height:40px}
+.shopTools{align-items:center}
+.shopTools input,.shopTools select{width:100%}
+.msg{border-radius:0}
+.panel{z-index:100}
+.modal{max-width:min(680px,calc(100vw - 24px));overflow:auto}
+.siteFooter{margin-top:30px}
+@media(max-width:700px){
+ .bar{justify-content:space-between}
+ .logoimg{object-fit:contain}
+ .heroMedia img{aspect-ratio:4/3}
+ .categories .sectionTitle{gap:10px}
+ .sectionTitle h2{line-height:1.2}
+ .card .body{min-width:0}
+ .productActions .btn{min-height:38px}
+}
+
 </style></head><body><noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1891584638682054&ev=PageView&noscript=1"/></noscript>
 <div class="top"><div class="wrap topbar"><div class="topitems"><div class="topitem"><span class="pink">♧</span> Livraison partout au Maroc</div><div class="topitem"><span class="pink">↻</span> Échange & retour facile</div><div class="topitem"><span class="pink">♡</span> Paiement à la livraison</div></div><div>Suivez-nous : Instagram · TikTok · Facebook</div></div></div>
 <header><div class="wrap bar"><a class="logo" href="#/"><img class="logoimg" src="./logo.svg?v=5" alt="Moustapha Shop" id="siteLogo"></a><div class="search"><input placeholder="Rechercher un produit..." oninput="searchProducts(this.value)"><button>⌕</button></div><div class="actions"><a class="action" href="https://moustapha-shop-api.nadirachraf18.workers.dev/admin" target="_blank" rel="noopener"><b>♙</b><span>Compte / Admin</span></a><div class="action"><b>♡</b><span>Favoris</span></div><button class="themeToggle" id="themeToggle" type="button" onclick="toggleSiteTheme()" aria-label="Changer le thème">🌙 <span>Mode nuit</span></button><button class="cartbtn" onclick="openCart()">🛒 <span id="count">0</span></button></div></div></header>
