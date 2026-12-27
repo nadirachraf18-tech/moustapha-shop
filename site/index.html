@@ -1020,9 +1020,96 @@ body:not(.dark-mode) .shopTools input,body:not(.dark-mode) .shopTools select,bod
 body:not(.dark-mode) .modal{background:#fff!important;color:#21171c!important}
 body:not(.dark-mode) .siteFooter{background:#171116!important;color:#fff!important}
 
+
+/* Clean Lefties-inspired Moustapha Shop */
+:root{color-scheme:light}
+body{background:#fff!important;color:#292929!important;font-family:Arial,Helvetica,sans-serif}
+.top{display:none!important}
+.fashionHeader{position:sticky;top:0;z-index:60;background:#fff!important;color:#222!important;border:0!important;box-shadow:none!important}
+.fashionHeader .bar{height:76px;max-width:1440px;padding:0 38px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px;position:relative}
+.fashionHeader .logo{grid-column:2;grid-row:1;justify-self:center;z-index:1}
+.fashionHeader .logoimg{width:220px;height:58px;object-fit:contain;object-position:center;filter:grayscale(1) brightness(.2)!important}
+.fashionHeader .menuToggle{grid-column:1;grid-row:1;justify-self:start}
+.fashionHeader .actions{grid-column:3;grid-row:1;justify-self:end;display:flex;align-items:center;gap:25px;color:#222!important}
+.fashionHeader .headerIcon{width:38px;height:42px;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent!important;color:#222!important;padding:0;font-size:28px;line-height:1;cursor:pointer;position:relative;text-decoration:none;box-shadow:none!important}
+.fashionHeader .cartIcon span{position:absolute;top:0;right:-8px;font-size:10px;font-weight:700;background:#222;color:#fff;border-radius:50%;width:16px;height:16px;display:grid;place-items:center}
+.fashionHeader .themeToggle{font-size:20px}
+.fashionHeader .search{display:none;position:absolute;right:130px;top:66px;width:min(420px,calc(100vw - 32px));z-index:70;margin:0;box-shadow:0 8px 24px #0001;border:1px solid #ddd;border-radius:0}
+.fashionHeader .search.search-open{display:flex}
+.fashionHeader .search input{border-radius:0;font-size:14px;padding:14px}
+.fashionHeader .search button{border-radius:0}
+.nav{display:block!important;background:#fff!important;color:#222!important;border:0!important;border-top:1px solid #f1f1f1!important}
+.navin{height:44px;justify-content:center;gap:24px;max-width:820px}
+.navin a{font-size:11px;letter-spacing:1px;text-transform:uppercase;border-radius:0;padding:13px 7px;color:#333!important;background:transparent!important;position:relative}
+.navin a.active:after{content:"";position:absolute;bottom:4px;left:7px;right:7px;height:1px;background:#222}
+.nav.nav-open .navin{height:auto;min-height:44px;flex-wrap:wrap;padding:10px 0}
+.fashionListing{width:min(100% - 32px,760px);margin:26px auto 70px}
+.fashionListingHead{text-align:center;margin:12px 0 25px}
+.fashionBrandline{font-size:11px;letter-spacing:3px;font-weight:700;color:#777}
+.fashionListingHead h1{font-size:24px;font-weight:500;margin:8px 0 5px;color:#292929}
+.fashionListingHead p{font-size:12px;color:#777;margin:0}
+.fashionCategoryBar{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 0 22px}
+.fashionCategoryBar .chip{border:1px solid #ddd;border-radius:0;background:#fff;color:#333;padding:8px 12px;font-size:10px;text-transform:uppercase;letter-spacing:.5px}
+.fashionCategoryBar .chip.active,.fashionCategoryBar .chip:hover{background:#222!important;color:#fff!important;border-color:#222}
+.fashionFilterRow{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #eee;padding:12px 0;margin-bottom:8px;font-size:11px;color:#555}
+.fashionFilterRow button{border:0;background:none;color:#222;font-size:11px;text-decoration:underline;cursor:pointer}
+.fashionGrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:34px 12px!important;align-items:start}
+.fashionCard{border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;min-width:0}
+.fashionPhotoWrap{position:relative}
+.fashionCard .pic{display:block;width:100%;height:auto!important;aspect-ratio:2/3;background:#f1f1f1!important;overflow:hidden;border-radius:0!important}
+.fashionCard .pic img{width:100%;height:100%;object-fit:cover;object-position:center top}
+.wishButton{position:absolute;right:10px;bottom:10px;z-index:4;width:34px;height:34px;border:0;background:#ffffffd9;color:#222;font-size:23px;display:grid;place-items:center;cursor:pointer}
+.wishButton.active{color:#ed2870}
+.fashionProductInfo{padding:9px 0 0!important}
+.fashionSwatches{height:13px;display:flex;align-items:center;gap:5px;margin-bottom:7px}
+.productSwatch{width:13px;height:13px;border:1px solid #ddd;background:#ddd;display:inline-block}
+.productSwatch.swatch-0{background:#383838}.productSwatch.swatch-1{background:#eee}.productSwatch.swatch-2{background:#b9a99b}.productSwatch.swatch-3{background:#a8a8a8}.productSwatch.swatch-4{background:#79645a}.productSwatch.swatch-5{background:#c9a5ad}
+.fashionProductInfo h3{font-size:12px!important;line-height:1.45!important;font-weight:500!important;letter-spacing:.35px;text-transform:uppercase;margin:0 0 5px!important;min-height:0!important;color:#222!important}
+.fashionProductInfo h3 a{color:inherit!important}
+.fashionPrice{display:flex;align-items:center;gap:7px}
+.fashionPrice .price{font-size:16px!important;font-weight:700!important;color:#333!important}
+.fashionPrice .old{font-size:12px!important;color:#888}
+.fashionProductInfo .productActions{display:flex!important;gap:6px!important;margin-top:10px}
+.fashionProductInfo .productActions .btn{flex:1;min-width:0;min-height:34px;padding:8px 5px!important;margin:0!important;border-radius:0!important;font-size:9px!important;letter-spacing:.4px;text-transform:uppercase;background:#222!important;color:#fff!important;border:1px solid #222!important;box-shadow:none!important}
+.fashionProductInfo .productActions .fashionView{background:#fff!important;color:#222!important}
+.shopTools{display:none!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.shopTools.filters-open{display:grid!important}
+.shopTools input,.shopTools select{height:40px;border-radius:0!important;background:#fff!important;border:1px solid #ddd!important;color:#222!important;font-size:12px}
+body.dark-mode .fashionHeader{background:#171417!important;color:#fff!important}
+body.dark-mode .fashionHeader .headerIcon{color:#fff!important}
+body.dark-mode .fashionHeader .logoimg{filter:brightness(0) invert(1)!important}
+body.dark-mode .nav,body.dark-mode .navin,body.dark-mode .fashionCard,body.dark-mode .fashionListing{background:#171417!important;color:#f5f5f5!important}
+body.dark-mode .fashionListingHead h1,body.dark-mode .fashionProductInfo h3,body.dark-mode .fashionProductInfo h3 a,body.dark-mode .fashionPrice .price{color:#f5f5f5!important}
+body.dark-mode .fashionCategoryBar .chip{background:#171417!important;color:#eee!important;border-color:#555!important}
+body.dark-mode .fashionCategoryBar .chip.active{background:#fff!important;color:#111!important}
+body.dark-mode .fashionFilterRow{color:#ccc;border-color:#444}
+body.dark-mode .fashionFilterRow button{color:#fff}
+body.dark-mode .fashionProductInfo .productActions .fashionView{background:#171417!important;color:#fff!important;border-color:#fff!important}
+@media(max-width:700px){
+ .fashionHeader .bar{height:62px;padding:0 14px;gap:8px}
+ .fashionHeader .logoimg{width:150px;height:48px}
+ .fashionHeader .actions{gap:8px}
+ .fashionHeader .headerIcon{width:29px;height:36px;font-size:23px}
+ .fashionHeader .menuToggle{font-size:24px}
+ .fashionHeader .themeToggle{display:none}
+ .fashionHeader .search{right:12px;top:57px}
+ .nav .navin{height:38px;justify-content:flex-start;gap:17px;padding:0 12px}
+ .navin a{font-size:9px;padding:11px 3px}
+ .fashionListing{width:calc(100% - 24px);margin:18px auto 50px}
+ .fashionListingHead{margin:8px 0 17px}
+ .fashionListingHead h1{font-size:20px}
+ .fashionCategoryBar{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;padding-bottom:5px}
+ .fashionCategoryBar .chip{white-space:nowrap}
+ .fashionGrid{gap:25px 9px!important}
+ .fashionProductInfo h3{font-size:10px!important}
+ .fashionPrice .price{font-size:14px!important}
+ .fashionProductInfo .productActions{flex-direction:column}
+ .fashionProductInfo .productActions .btn{width:100%}
+}
+
 </style></head><body><noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1891584638682054&ev=PageView&noscript=1"/></noscript>
 <div class="top"><div class="wrap topbar"><div class="topitems"><div class="topitem"><span class="pink">♧</span> Livraison partout au Maroc</div><div class="topitem"><span class="pink">↻</span> Échange & retour facile</div><div class="topitem"><span class="pink">♡</span> Paiement à la livraison</div></div><div>Suivez-nous : Instagram · TikTok · Facebook</div></div></div>
-<header><div class="wrap bar"><a class="logo" href="#/"><img class="logoimg" src="./logo.svg?v=5" alt="Moustapha Shop" id="siteLogo"></a><div class="search"><input placeholder="Rechercher un produit..." oninput="searchProducts(this.value)"><button>⌕</button></div><div class="actions"><a class="action" href="https://moustapha-shop-api.nadirachraf18.workers.dev/admin" target="_blank" rel="noopener"><b>♙</b><span>Compte / Admin</span></a><div class="action"><b>♡</b><span>Favoris</span></div><button class="themeToggle" id="themeToggle" type="button" onclick="toggleSiteTheme()" aria-label="Changer le thème">🌙 <span>Mode nuit</span></button><button class="cartbtn" onclick="openCart()">🛒 <span id="count">0</span></button></div></div></header>
+<header class="fashionHeader"><div class="wrap bar"><button class="headerIcon menuToggle" type="button" aria-label="Ouvrir le menu" onclick="document.querySelector('.nav').classList.toggle('nav-open')">☰</button><a class="logo" href="#/" aria-label="Moustapha Shop"><img class="logoimg" src="./logo.svg?v=5" alt="Moustapha Shop" id="siteLogo"></a><div class="search"><input placeholder="Rechercher un produit..." oninput="searchProducts(this.value)"><button type="button" onclick="searchProducts(document.querySelector('.search input').value)">⌕</button></div><div class="actions"><button class="headerIcon searchToggle" type="button" aria-label="Rechercher" onclick="document.querySelector('header .search').classList.toggle('search-open');document.querySelector('header .search input').focus()">⌕</button><a class="headerIcon accountIcon" href="https://moustapha-shop-api.nadirachraf18.workers.dev/admin" target="_blank" rel="noopener" aria-label="Compte et administration">♙</a><button class="headerIcon wishlistIcon" type="button" aria-label="Favoris" onclick="showWishlist()">♡</button><button class="headerIcon themeToggle" id="themeToggle" type="button" onclick="toggleSiteTheme()" aria-label="Changer le thème">☼</button><button class="headerIcon cartIcon" type="button" aria-label="Panier" onclick="openCart()">♧ <span id="count">0</span></button></div></div></header>
 <div class="nav"><div class="wrap navin"><a href="#/" class="active">Accueil</a><a href="#shop">Nouveautés</a><a href="#shop">Promotions</a><a href="#contact">À propos</a><a href="#contact">Contact</a></div></div>
 <main id="app"></main>
 <footer class="siteFooter" id="siteFooter"><div class="wrap siteFooterInner"><div><b>MOUSTAPHA SHOP</b><div style="font-size:13px;color:#cdbfc7;margin-top:5px">Mode féminine · Livraison partout au Maroc</div></div><div style="display:flex;gap:18px;flex-wrap:wrap"><a href="/privacy-policy">Politique de confidentialité</a><a href="#contact">Contact</a><a href="#shop">Boutique</a></div><small style="color:#b9aab2">© 2026 Moustapha Shop. Tous droits réservés.</small></div></footer>
@@ -1206,27 +1293,15 @@ function bindCategoryButtons(){
 document.querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click',()=>filterCat(b.dataset.cat)));
 }
 function home(){
-const categoryIcons=['👗','👚','🧥','👖','👟','👜','🕶️','💄','🎁'];
-const catHtml=cats.slice(0,8).map((cat,i)=>{
- const product=products.find(p=>p.category_id===cat.id&&p.images?.[0]);
- const image=product?.images?.[0];
- return '<button class="cat" data-cat="'+esc(cat.id)+'"><div class="catpic">'+(image?'<img src="'+esc(image)+'" alt="'+esc(cat.name)+'" loading="lazy" decoding="async">':categoryIcons[i%categoryIcons.length])+'</div><b>'+esc(cat.name)+'</b></button>';
-}).join('');
-const heroVideos=(()=>{try{return JSON.parse(setting('hero_videos','[]'))||[]}catch(e){return []}})();
-const heroImage='https://www.moustapha.shop/share-logo-real.jpg?v=4';
-const heroProduct=products.find(p=>p.is_active!==false&&p.is_featured&&Array.isArray(p.images)&&p.images[0])||products.find(p=>p.is_active!==false&&Array.isArray(p.images)&&p.images[0]);
-const heroMedia=heroProduct?'<div class="heroMedia"><img src="'+esc(heroProduct.images[0])+'" alt="'+esc(heroProduct.name)+'" loading="eager"></div>':'<div class="heroMedia heroMediaFallback" aria-hidden="true"><div class="heroFashionMark">M<span>✦</span>S</div><p>MOUSTAPHA SHOP</p></div>';
-const featuredProducts=products.filter(p=>p.is_active!==false&&p.is_featured).slice(0,8);
-const latest=products.filter(p=>p.is_active!==false&&p.is_new).slice(0,8);
-const newArrivals=latest.length?latest:products.filter(p=>p.is_active!==false&&!p.is_featured).slice(0,8);
-app.innerHTML='<div class="wrap" id="shopLoadNotice"></div><section class="hero"><div class="wrap"><div class="heroText"><div class="heroBrand">MOUSTAPHA SHOP</div><div class="heroBrandSub">✦ SHOP ✦</div><p class="script">NOUVELLE COLLECTION</p><h1>Votre Style, Notre Passion ♡</h1><div class="heroPerks"><span>Livraison partout au Maroc</span><span>Échange & retour facile</span><span>Paiement à la livraison</span></div><a class="heroBtn" href="#shop">Découvrir la collection <b>→</b></a></div>'+heroMedia+'</div></section><section class="categories"><div class="wrap"><div class="sectionTitle"><h2>Nos Catégories</h2><a class="pink" href="#shop" style="font-weight:800">Voir tout →</a></div><div class="catgrid">'+catHtml+'</div></div></section>'+(featuredProducts.length?'<section class="section wrap"><div class="sectionTitle"><div><h2>Nos coups de cœur <span style="display:inline-block;background:#d92779;color:#fff;border-radius:20px;padding:4px 9px;font-size:12px;vertical-align:middle">À LA UNE</span></h2><p>Notre sélection spéciale pour vous</p></div><a class="pink" href="#shop" style="font-weight:800">Voir tout →</a></div><div class="grid">'+cards(featuredProducts)+'</div></section>':'')+'<section class="section wrap"><div class="sectionTitle"><div><h2>Nouveautés <span style="display:inline-block;background:#d92779;color:#fff;border-radius:20px;padding:4px 9px;font-size:12px;vertical-align:middle">New</span></h2></div><a class="pink" href="#shop" style="font-weight:800">Voir tout →</a></div><div id="homegrid" class="grid">'+cards(newArrivals)+'</div></section>';
-if(heroVideos.length)bindHeroVideos(heroVideos);
-bindCategoryButtons();
+ const visible=products.filter(p=>p.is_active!==false);
+ app.innerHTML='<div class="wrap" id="shopLoadNotice"></div><section class="fashionListing"><div class="fashionListingHead"><div class="fashionBrandline">MOUSTAPHA SHOP</div><h1>Nouvelle collection</h1><p>Découvrez nos nouveautés mode femme</p></div><div class="fashionCategoryBar"><button class="chip active" data-all-home>Tous</button>'+categoryButtons()+'</div><div id="homegrid" class="grid fashionGrid">'+cards(visible)+'</div></section>';
+ document.querySelector('[data-all-home]')?.addEventListener('click',()=>{document.querySelectorAll('.fashionCategoryBar .chip').forEach(x=>x.classList.remove('active'));document.querySelector('[data-all-home]')?.classList.add('active');const g=document.querySelector('#homegrid');if(g)g.innerHTML=cards(products.filter(p=>p.is_active!==false));});
+ bindCategoryButtons();
 }
 function shop(){
-app.innerHTML='<section class="section wrap"><div class="sectionTitle"><div><h1>Boutique</h1><p>Découvrez tous nos produits</p></div></div><div class="chips"><button class="chip" data-all>Tous</button>'+categoryButtons()+'</div><div class="shopTools"><input id="shopSearch" placeholder="Rechercher un produit..." oninput="applyShopFilters()"><select id="shopSort" onchange="applyShopFilters()"><option value="new">Plus récents</option><option value="priceAsc">Prix croissant</option><option value="priceDesc">Prix décroissant</option><option value="name">Nom A-Z</option></select><select id="shopSize" onchange="applyShopFilters()"><option value="">Toutes les tailles</option>'+[...new Set(products.flatMap(p=>p.sizes||[]))].map(x=>'<option>'+esc(x)+'</option>').join('')+'</select><select id="shopColor" onchange="applyShopFilters()"><option value="">Toutes les couleurs</option>'+[...new Set(products.flatMap(p=>p.colors||[]))].map(x=>'<option>'+esc(x)+'</option>').join('')+'</select><select id="shopPrice" onchange="applyShopFilters()"><option value="">Tous les prix</option><option value="0-200">Moins de 200 DH</option><option value="200-400">200–400 DH</option><option value="400-999999">Plus de 400 DH</option></select></div><div id="grid" class="grid">'+cards(products)+'</div></section>';
-document.querySelector('[data-all]')?.addEventListener('click',()=>{document.querySelectorAll('.shopTools input,.shopTools select').forEach(x=>x.value='');applyShopFilters()});
-bindCategoryButtons();
+ app.innerHTML='<section class="fashionListing"><div class="fashionListingHead"><div class="fashionBrandline">MOUSTAPHA SHOP</div><h1>Nos collections</h1><p>Les essentiels de votre dressing</p></div><div class="fashionCategoryBar"><button class="chip active" data-all>Tous</button>'+categoryButtons()+'</div><div class="fashionFilterRow"><span>'+products.length+' articles</span><button type="button" onclick="document.querySelector(&quot;.shopTools&quot;).classList.toggle(&quot;filters-open&quot;)">Filtrer et trier</button></div><div class="shopTools"><input id="shopSearch" placeholder="Rechercher un produit..." oninput="applyShopFilters()"><select id="shopSort" onchange="applyShopFilters()"><option value="new">Plus récents</option><option value="priceAsc">Prix croissant</option><option value="priceDesc">Prix décroissant</option><option value="name">Nom A-Z</option></select><select id="shopSize" onchange="applyShopFilters()"><option value="">Toutes les tailles</option>'+[...new Set(products.flatMap(p=>p.sizes||[]))].map(x=>'<option>'+esc(x)+'</option>').join('')+'</select><select id="shopColor" onchange="applyShopFilters()"><option value="">Toutes les couleurs</option>'+[...new Set(products.flatMap(p=>p.colors||[]))].map(x=>'<option>'+esc(x)+'</option>').join('')+'</select><select id="shopPrice" onchange="applyShopFilters()"><option value="">Tous les prix</option><option value="0-200">Moins de 200 DH</option><option value="200-400">200–400 DH</option><option value="400-999999">Plus de 400 DH</option></select></div><div id="grid" class="grid fashionGrid">'+cards(products.filter(p=>p.is_active!==false))+'</div></section>';
+ document.querySelector('[data-all]')?.addEventListener('click',()=>{document.querySelectorAll('.shopTools input,.shopTools select').forEach(x=>x.value='');applyShopFilters()});
+ bindCategoryButtons();
 }
 function applyShopFilters(){
 const q=(document.querySelector('#shopSearch')?.value||'').toLowerCase(),size=document.querySelector('#shopSize')?.value||'',color=document.querySelector('#shopColor')?.value||'',price=document.querySelector('#shopPrice')?.value||'',sort=document.querySelector('#shopSort')?.value||'new';
@@ -1256,10 +1331,10 @@ if(!list.length)return '<div class="msg">Aucun produit disponible pour le moment
 const w=getWishlist();
 return featuredFirst(list).map(p=>{
  const out=productOutOfStock(p),productUrl='?product='+encodeURIComponent(p.id);
- return '<article class="card"><a class="pic" href="'+esc(productUrl)+'" aria-label="Voir '+esc(p.name)+'" onclick="event.preventDefault();productDetails(&quot;'+p.id+'&quot;)" style="cursor:pointer;position:relative;text-decoration:none;color:inherit">'+(p.images?.[0]?'<img src="'+esc(p.images[0])+'" alt="'+esc(p.name)+'" loading="lazy" decoding="async">':'<span>Moustapha Shop</span>')+(out?'<span class="outStockBadge">OUT OF STOCK · ÉPUISÉ</span>':'')+'</a><div class="body"><h3><a href="'+esc(productUrl)+'" onclick="event.preventDefault();productDetails(&quot;'+p.id+'&quot;)" style="color:inherit;text-decoration:none">'+esc(p.name)+'</a></h3><div><span class="price">'+money(p.price)+'</span>'+(p.old_price?'<span class="old">'+money(p.old_price)+'</span>':'')+'</div><div class="productActions" style="display:grid;grid-template-columns:1fr;gap:8px"><button class="btn" style="margin-top:12px;width:100%" onclick="quickOrder(&quot;'+p.id+'&quot;)" '+(out?'disabled':'')+'>'+(out?'Épuisé':'Commander')+'</button><button class="btn dark" style="width:100%" onclick="productDetails(&quot;'+p.id+'&quot;)">Aperçu rapide</button></div></div></article>';
+ const swatches=(p.colors||[]).slice(0,6).map((c,i)=>'<span class="productSwatch swatch-'+i+'" title="'+esc(c)+'"></span>').join('');
+ return '<article class="card fashionCard"><div class="fashionPhotoWrap"><a class="pic" href="'+esc(productUrl)+'" aria-label="Voir '+esc(p.name)+'" onclick="event.preventDefault();productDetails(&quot;'+p.id+'&quot;)">'+(p.images?.[0]?'<img src="'+esc(p.images[0])+'" alt="'+esc(p.name)+'" loading="lazy" decoding="async">':'<span>Moustapha Shop</span>')+(out?'<span class="outStockBadge">ÉPUISÉ</span>':'')+'</a><button class="wishButton '+(w.includes(p.id)?'active':'')+'" data-wish="'+esc(p.id)+'" type="button" aria-label="Ajouter aux favoris" onclick="toggleWishlist(&quot;'+p.id+'&quot;)">'+(w.includes(p.id)?'♥':'♡')+'</button></div><div class="body fashionProductInfo"><div class="fashionSwatches">'+swatches+'</div><h3><a href="'+esc(productUrl)+'" onclick="event.preventDefault();productDetails(&quot;'+p.id+'&quot;)">'+esc(p.name)+'</a></h3><div class="fashionPrice"><span class="price">'+money(p.price)+'</span>'+(p.old_price?'<span class="old">'+money(p.old_price)+'</span>':'')+'</div><div class="productActions"><button class="btn fashionBuy" onclick="quickOrder(&quot;'+p.id+'&quot;)" '+(out?'disabled':'')+'>'+(out?'Épuisé':'Commander')+'</button><button class="btn dark fashionView" onclick="productDetails(&quot;'+p.id+'&quot;)">Voir détails</button></div></div></article>';
 }).join('');
 }
-
 function quickOrder(id){
 modal.classList.remove('productDetailModal');
 const p=products.find(x=>x.id===id);if(!p)return;
