@@ -1317,6 +1317,26 @@ function toggleWishlist(id){
  const b=document.querySelector('[data-wish="'+id+'"]');
  if(b){b.classList.toggle('active',w.includes(id));b.textContent=w.includes(id)?'♥':'♡'}
 }
+function showWishlist(){
+ const ids=getWishlist();
+ const saved=products.filter(p=>ids.includes(p.id));
+ modal.classList.remove('productDetailModal');
+ modal.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><h2>Mes favoris</h2><button class="btn dark" onclick="closePanel()">×</button></div><div class="grid">'+cards(saved)+'</div>';
+ panel.classList.add('open');
+}
+function swatchColor(name){
+ const value=String(name||'').toLowerCase();
+ if(/noir|black/.test(value))return '#171717';
+ if(/blanc|white|écru|ecru/.test(value))return '#f4f1e9';
+ if(/beige|camel|sable/.test(value))return '#c7ad8d';
+ if(/gris|grey|gray/.test(value))return '#999';
+ if(/bleu|blue|navy|marine/.test(value))return '#304d75';
+ if(/rouge|red|bordeaux/.test(value))return '#8c263b';
+ if(/rose|pink/.test(value))return '#e7a6b8';
+ if(/vert|green|kaki/.test(value))return '#66745b';
+ if(/marron|brown|chocolat/.test(value))return '#76503d';
+ return '#c8c2bf';
+}
 function rememberViewed(id){
  let a=[];try{a=JSON.parse(localStorage.getItem('ms_recent')||'[]')}catch(e){}
  a=[id,...a.filter(x=>x!==id)].slice(0,10);
@@ -1331,7 +1351,7 @@ if(!list.length)return '<div class="msg">Aucun produit disponible pour le moment
 const w=getWishlist();
 return featuredFirst(list).map(p=>{
  const out=productOutOfStock(p),productUrl='?product='+encodeURIComponent(p.id);
- const swatches=(p.colors||[]).slice(0,6).map((c,i)=>'<span class="productSwatch swatch-'+i+'" title="'+esc(c)+'"></span>').join('');
+ const swatches=(p.colors||[]).slice(0,6).map(c=>'<span class="productSwatch" title="'+esc(c)+'" style="background:'+swatchColor(c)+'"></span>').join('');
  return '<article class="card fashionCard"><div class="fashionPhotoWrap"><a class="pic" href="'+esc(productUrl)+'" aria-label="Voir '+esc(p.name)+'" onclick="event.preventDefault();productDetails(&quot;'+p.id+'&quot;)">'+(p.images?.[0]?'<img src="'+esc(p.images[0])+'" alt="'+esc(p.name)+'" loading="lazy" decoding="async">':'<span>Moustapha Shop</span>')+(out?'<span class="outStockBadge">ÉPUISÉ</span>':'')+'</a><button class="wishButton '+(w.includes(p.id)?'active':'')+'" data-wish="'+esc(p.id)+'" type="button" aria-label="Ajouter aux favoris" onclick="toggleWishlist(&quot;'+p.id+'&quot;)">'+(w.includes(p.id)?'♥':'♡')+'</button></div><div class="body fashionProductInfo"><div class="fashionSwatches">'+swatches+'</div><h3><a href="'+esc(productUrl)+'" onclick="event.preventDefault();productDetails(&quot;'+p.id+'&quot;)">'+esc(p.name)+'</a></h3><div class="fashionPrice"><span class="price">'+money(p.price)+'</span>'+(p.old_price?'<span class="old">'+money(p.old_price)+'</span>':'')+'</div><div class="productActions"><button class="btn fashionBuy" onclick="quickOrder(&quot;'+p.id+'&quot;)" '+(out?'disabled':'')+'>'+(out?'Épuisé':'Commander')+'</button><button class="btn dark fashionView" onclick="productDetails(&quot;'+p.id+'&quot;)">Voir détails</button></div></div></article>';
 }).join('');
 }
