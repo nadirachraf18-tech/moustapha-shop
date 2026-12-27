@@ -1285,10 +1285,17 @@ body.dark-mode .collectionEmpty{background:#261c22;color:#f6eef2;border-color:#5
  .premiumHeader .cartIcon span{width:17px!important;height:17px!important;right:-1px!important;top:-1px!important}
 }
 
+
+/* Logo proportion and contrast refinement */
+.premiumHeader .logo{flex:0 0 255px!important;min-width:0!important;align-items:center!important;justify-content:flex-start!important}
+.premiumHeader .logoimg{width:240px!important;height:72px!important;max-width:100%!important;object-fit:contain!important;object-position:left center!important;display:block!important}
+@media(max-width:1050px){.premiumHeader .logo{flex-basis:205px!important}.premiumHeader .logoimg{width:195px!important;height:62px!important}}
+@media(max-width:700px){.premiumHeader .logo{flex:1 1 auto!important}.premiumHeader .logoimg{width:150px!important;height:50px!important}}
+
 </style></head><body><noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1891584638682054&ev=PageView&noscript=1"/></noscript>
 <div class="top"><div class="wrap topbar"><div class="topitems"><div class="topitem"><span class="pink">♧</span> Livraison partout au Maroc</div><div class="topitem"><span class="pink">↻</span> Échange & retour facile</div><div class="topitem"><span class="pink">♡</span> Paiement à la livraison</div></div><div>Suivez-nous : Instagram · TikTok · Facebook</div></div></div>
 <header class="fashionHeader premiumHeader"><div class="wrap bar">
-<a class="logo" href="#/" aria-label="Moustapha Shop"><img class="logoimg" src="./logo.svg?v=5" alt="Moustapha Shop" id="siteLogo"></a>
+<a class="logo" href="#/" aria-label="Moustapha Shop"><img class="logoimg" src="./logo.svg?v=6" alt="Moustapha Shop" id="siteLogo"></a>
 <div class="search premiumSearch"><input placeholder="Rechercher un produit..." aria-label="Rechercher un produit" oninput="searchProducts(this.value)"><button type="button" aria-label="Rechercher" onclick="searchProducts(document.querySelector('header .search input').value)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.7"/><path d="m16 16 5 5"/></svg></button></div>
 <div class="actions premiumActions">
 <button class="headerIcon mobileSearchToggle" type="button" aria-label="Rechercher" onclick="document.querySelector('header .search').classList.toggle('search-open');document.querySelector('header .search input').focus()"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.7"/><path d="m16 16 5 5"/></svg></button>
