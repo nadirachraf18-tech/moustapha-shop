@@ -1477,6 +1477,119 @@ header.premiumHeader{background:rgba(15,10,14,.97)!important;backdrop-filter:blu
  .modal.cartModal .items .item{border:1px solid #eee5ea;border-radius:14px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Moustapha Shop — blush rose / burgundy boutique refresh (presentation only) */
+:root{--fashion-rose:#d91e63;--fashion-burgundy:#79113d;--fashion-ink:#251923;--fashion-blush:#fff3f7;--fashion-gold:#c89a55}
+body{background:#fff!important;color:var(--fashion-ink)!important}
+.top{display:block!important;background:#7b123d!important;color:#fff!important;border:0!important}
+.topbar{height:38px!important;justify-content:space-between!important;color:#fff!important;font-size:12px!important}
+.topitems{display:flex!important;gap:clamp(12px,3vw,38px)!important}
+.topitem,.topbar a{color:#fff!important}
+.topitem .pink{color:#ffd1df!important}
+.topbar>div:last-child{display:block!important;color:#fff!important;font-size:12px!important}
+header.fashionHeader,header.fashionHeader.premiumHeader{background:#100c10!important;color:#fff!important;border-bottom:1px solid #4c1c32!important;box-shadow:0 8px 24px #18071118!important}
+.fashionHeader .bar,.premiumHeader .bar{height:88px!important;min-height:88px!important;padding:10px clamp(18px,4vw,58px)!important;gap:clamp(16px,2.4vw,36px)!important;max-width:1500px!important}
+.fashionHeader .logo,.premiumHeader .logo{flex:0 0 245px!important;margin:0!important}
+.fashionHeader .logoimg,.premiumHeader .logoimg{width:230px!important;height:68px!important;object-position:left center!important;filter:none!important}
+.fashionHeader .search,.premiumHeader .search{display:flex!important;position:relative!important;inset:auto!important;flex:1 1 500px!important;max-width:590px!important;min-width:180px!important;height:50px!important;margin:auto!important;border:1px solid #ead7e0!important;border-radius:999px!important;background:#fff!important;overflow:hidden!important}
+.fashionHeader .search input,.premiumHeader .search input{height:100%!important;background:#fff!important;color:#251923!important;padding:0 20px!important;font-size:14px!important}
+.fashionHeader .search button,.premiumHeader .search button{flex:0 0 58px!important;width:58px!important;background:#d91e63!important;color:#fff!important}
+.fashionHeader .actions,.premiumHeader .actions{display:flex!important;align-items:center!important;gap:clamp(7px,1vw,16px)!important;margin:0!important}
+.fashionHeader .headerIcon,.premiumHeader .headerIcon{color:#fff!important;width:42px!important;min-width:42px!important;height:44px!important;flex-basis:42px!important;background:transparent!important;border:0!important}
+.fashionHeader .headerIcon svg,.premiumHeader .headerIcon svg{stroke:currentColor!important}
+.fashionHeader .cartIcon span,.premiumHeader .cartIcon span{background:#e52670!important;border:2px solid #100c10!important}
+.fashionHeader .themeToggle,.premiumHeader .themeToggle{background:#292129!important;border:1px solid #51414a!important}
+.fashionHeader .mobileSearchToggle,.premiumHeader .mobileSearchToggle{display:none!important}
+.nav{background:#fff!important;color:#251923!important;border:0!important;border-bottom:1px solid #eee4e9!important;box-shadow:0 3px 12px #29111c08!important}
+.navin{height:54px!important;min-height:54px!important;justify-content:center!important;gap:clamp(4px,1.2vw,20px)!important;padding:0 3%!important;max-width:1320px!important}
+.navin a{color:#251923!important;padding:12px 17px!important;border-radius:0!important;font-size:12px!important;font-weight:700!important;letter-spacing:.2px!important}
+.navin a.active,.navin a:hover{background:#d91e63!important;color:#fff!important;box-shadow:none!important}
+#app .fashionHome{width:100%;overflow:hidden}
+#app .fashionHero{width:min(100% - 48px,1440px);margin:28px auto 30px;min-height:390px;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:stretch;overflow:hidden;border-radius:24px;background:linear-gradient(120deg,#fff0f5,#f5d7e2 65%,#e9bdcd);box-shadow:0 16px 42px #6b1b3912}
+#app .fashionHeroCopy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:clamp(28px,4vw,62px);position:relative;z-index:2}
+#app .fashionHeroEyebrow,.fashionKicker{color:#a71b55;font-size:11px;font-weight:800;letter-spacing:2.5px}
+#app .fashionHero h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(38px,4.7vw,66px);line-height:1.08;font-weight:500;color:#351523;margin:18px 0 14px}
+#app .fashionHero h1 em{font-weight:400;color:#a31b56}
+#app .fashionHeroCopy>p{font-size:15px;line-height:1.8;color:#654b57;max-width:470px;margin:0 0 22px}
+#app .fashionHeroButton{display:inline-flex;align-items:center;gap:28px;padding:14px 24px;border-radius:999px;background:linear-gradient(110deg,#e72b76,#a91450);color:#fff;font-size:13px;font-weight:800;box-shadow:0 9px 22px #c51b5a35}
+#app .fashionHeroButton b{font-size:20px}
+#app .fashionHeroPerks{display:flex;flex-wrap:wrap;gap:12px 18px;margin-top:24px;color:#6c4d5a;font-size:10px;font-weight:700}
+#app .fashionHeroPhoto{min-height:390px;position:relative;overflow:hidden}
+#app .fashionHeroPhoto:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#f5dce5 0%,transparent 32%)}
+#app .fashionHeroPhoto img{width:100%;height:100%;min-height:390px;display:block;object-fit:cover;object-position:center 34%}
+#app .fashionHomeCategories,#app .fashionHomeProducts{width:min(100% - 48px,1440px);margin:0 auto;padding:26px 0 34px}
+#app .fashionHomeSectionHead{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:20px}
+#app .fashionHomeSectionHead h2{font-family:Georgia,'Times New Roman',serif;font-size:30px;font-weight:500;color:#2b1c24;margin:6px 0 0}
+#app .fashionHomeSectionHead p{font-size:12px;color:#8a7780;margin:5px 0 0}
+#app .fashionHomeSectionHead>a{color:#9f1a50;font-size:12px;font-weight:800;white-space:nowrap}
+#app .fashionHomeSectionHead>a b{font-size:17px;margin-inline-start:6px}
+#app .fashionHomeCategoryGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:12px}
+#app .fashionCategoryTile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:120px;padding:12px 8px;border:1px solid #f1d7e1;border-radius:17px;background:linear-gradient(145deg,#fff7fa,#f9e3eb);color:#3d2631;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s}
+#app .fashionCategoryTile:hover{transform:translateY(-4px);border-color:#df8ead;box-shadow:0 10px 24px #a81c5014}
+#app .fashionCategoryIcon{width:62px;height:62px;display:grid;place-items:center;border-radius:15px;background:#f4d6e1;color:#9c2454;font-size:32px}
+#app .fashionCategoryTile b{font-size:12px;text-align:center}
+#app .fashionHomeProducts{padding-top:30px;border-top:1px solid #f1e5ea}
+#app .fashionHomeProducts .fashionGrid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:20px!important;padding:0!important}
+#app .fashionHomeProducts .fashionCard{border:1px solid #f0e2e8!important;border-radius:16px!important;overflow:hidden!important;background:#fff!important;box-shadow:0 8px 22px #32101d0a!important}
+#app .fashionHomeProducts .fashionCard .pic{aspect-ratio:3/4!important;background:#faf4f6!important}
+#app .fashionHomeProducts .fashionCard .pic img{object-fit:contain!important}
+#app .fashionHomeProducts .fashionCard .fashionProductInfo{padding:13px!important}
+#app .fashionHomeProducts .fashionCard .fashionProductInfo h3{color:#2b2026!important;font-size:13px!important}
+#app .fashionHomeProducts .fashionCard .fashionPrice .price{color:#d91e63!important}
+#app .fashionHomeProducts .fashionCard .productActions .btn{border-radius:999px!important}
+body.dark-mode #app .fashionHomeSectionHead h2{color:#fff}
+body.dark-mode #app .fashionHomeCategoryGrid .fashionCategoryTile{background:#211720;color:#fff;border-color:#523047}
+body.dark-mode #app .fashionHomeProducts .fashionCard .fashionProductInfo{background:#fff!important}
+@media(max-width:900px){
+ .fashionHeader .bar,.premiumHeader .bar{height:78px!important;min-height:78px!important;gap:12px!important}
+ .fashionHeader .logo,.premiumHeader .logo{flex-basis:185px!important}
+ .fashionHeader .logoimg,.premiumHeader .logoimg{width:178px!important}
+ #app .fashionHero{min-height:340px;grid-template-columns:.95fr 1.05fr}
+ #app .fashionHeroPhoto,#app .fashionHeroPhoto img{min-height:340px}
+ #app .fashionHero h1{font-size:clamp(34px,5vw,48px)}
+ #app .fashionHomeProducts .fashionGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(max-width:700px){
+ .topbar{height:32px!important;justify-content:center!important;font-size:10px!important}
+ .topitems{gap:12px!important}
+ .topitem{font-size:10px!important}
+ .topitem:nth-child(n+3){display:none!important}
+ .topbar>div:last-child{display:none!important}
+ .fashionHeader .bar,.premiumHeader .bar{height:68px!important;min-height:68px!important;padding:7px 12px!important;gap:5px!important}
+ .fashionHeader .logo,.premiumHeader .logo{flex:0 1 140px!important;min-width:0!important}
+ .fashionHeader .logoimg,.premiumHeader .logoimg{width:140px!important;height:48px!important}
+ .fashionHeader .search,.premiumHeader .search{display:none!important;position:absolute!important;top:68px!important;left:12px!important;right:12px!important;width:auto!important;max-width:none!important;z-index:100!important}
+ .fashionHeader .search.search-open,.premiumHeader .search.search-open{display:flex!important}
+ .fashionHeader .mobileSearchToggle,.premiumHeader .mobileSearchToggle{display:inline-flex!important}
+ .fashionHeader .actions,.premiumHeader .actions{gap:2px!important;flex:0 0 auto!important}
+ .fashionHeader .headerIcon,.premiumHeader .headerIcon{width:32px!important;min-width:32px!important;flex-basis:32px!important;height:36px!important;font-size:18px!important}
+ .navin{height:44px!important;min-height:44px!important;justify-content:flex-start!important;gap:2px!important;padding:0 10px!important}
+ .navin a{font-size:10px!important;padding:9px 11px!important}
+ #app .fashionHero{width:calc(100% - 24px);margin:14px auto 20px;grid-template-columns:1fr;border-radius:18px}
+ #app .fashionHeroCopy{padding:27px 22px 22px;align-items:center;text-align:center}
+ #app .fashionHeroEyebrow{font-size:9px;letter-spacing:1.8px}
+ #app .fashionHero h1{font-size:36px;margin:13px 0 10px}
+ #app .fashionHeroCopy>p{font-size:13px;line-height:1.65;margin-bottom:17px}
+ #app .fashionHeroButton{padding:12px 20px;font-size:12px}
+ #app .fashionHeroPerks{justify-content:center;gap:8px 12px;font-size:9px;margin-top:17px}
+ #app .fashionHeroPhoto{min-height:0;height:auto;aspect-ratio:1.5}
+ #app .fashionHeroPhoto img{min-height:0;height:100%;object-position:center 30%}
+ #app .fashionHeroPhoto:after{background:linear-gradient(180deg,#f5dce500,transparent 20%)}
+ #app .fashionHomeCategories,#app .fashionHomeProducts{width:calc(100% - 24px);padding:20px 0 24px}
+ #app .fashionHomeSectionHead{margin-bottom:14px}
+ #app .fashionHomeSectionHead h2{font-size:24px}
+ #app .fashionHomeCategoryGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ #app .fashionCategoryTile{min-height:100px;padding:9px 5px;border-radius:13px;gap:7px}
+ #app .fashionCategoryIcon{width:52px;height:52px;font-size:27px;border-radius:12px}
+ #app .fashionCategoryTile b{font-size:10px}
+ #app .fashionHomeProducts .fashionGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+ #app .fashionHomeProducts .fashionCard{border-radius:12px!important}
+ #app .fashionHomeProducts .fashionCard .fashionProductInfo{padding:10px!important}
+ #app .fashionHomeProducts .fashionCard .fashionProductInfo h3{font-size:11px!important;min-height:32px!important}
+ #app .fashionHomeProducts .fashionCard .productActions .btn{min-height:37px!important;font-size:10px!important}
+}
+@media(prefers-reduced-motion:reduce){#app .fashionCategoryTile,#app .fashionHeroButton{transition:none!important}}
+
 </style></head><body><noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1891584638682054&ev=PageView&noscript=1"/></noscript>
 <div class="top"><div class="wrap topbar"><div class="topitems"><div class="topitem"><span class="pink">♧</span> Livraison partout au Maroc</div><div class="topitem"><span class="pink">↻</span> Échange & retour facile</div><div class="topitem"><span class="pink">♡</span> Paiement à la livraison</div></div><div>Suivez-nous : Instagram · TikTok · Facebook</div></div></div>
 <header class="fashionHeader premiumHeader"><div class="wrap bar">
@@ -1689,8 +1802,42 @@ document.querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click',()
 }
 function home(){
  const visible=products.filter(p=>p.is_active!==false);
- app.innerHTML='<div class="wrap" id="shopLoadNotice"></div><section class="fashionListing"><div class="fashionListingHead"><div class="fashionBrandline">MOUSTAPHA SHOP</div><h1>Nouvelle collection</h1><p>Découvrez nos nouveautés mode femme</p></div><div class="fashionCategoryBar"><button class="chip active" data-all-home>Tous</button>'+categoryButtons()+'</div><div id="homegrid" class="grid fashionGrid">'+cards(visible)+'</div></section>';
- document.querySelector('[data-all-home]')?.addEventListener('click',()=>{document.querySelectorAll('.fashionCategoryBar .chip').forEach(x=>x.classList.remove('active'));document.querySelector('[data-all-home]')?.classList.add('active');const g=document.querySelector('#homegrid');if(g)g.innerHTML=cards(products.filter(p=>p.is_active!==false));});
+ const iconFor=(name)=>{
+  const n=String(name||'').toLowerCase();
+  if(/robe|dress/.test(n))return '👗';
+  if(/ensemble|set/.test(n))return '✨';
+  if(/manteau|coat|veste|jacket/.test(n))return '🧥';
+  if(/pantalon|jean|trouser/.test(n))return '👖';
+  if(/jupe|skirt/.test(n))return '🌸';
+  if(/hijab|foulard|écharpe/.test(n))return '🧕';
+  if(/sac|bag/.test(n))return '👜';
+  if(/accessoire/.test(n))return '💍';
+  if(/top|t.?shirt|pull/.test(n))return '👚';
+  return '✦';
+ };
+ app.innerHTML='<div class="wrap" id="shopLoadNotice"></div>'+
+ '<section class="fashionHome">'+
+  '<section class="fashionHero">'+
+   '<div class="fashionHeroCopy">'+
+    '<span class="fashionHeroEyebrow">MOUSTAPHA SHOP · COLLECTION 2026</span>'+
+    '<h1>La mode féminine,<br><em>en toute élégance.</em></h1>'+
+    '<p>Des pièces tendance, des détails raffinés et des looks pensés pour vous accompagner chaque jour.</p>'+
+    '<a href="#shop" class="fashionHeroButton">Découvrir la collection <b>→</b></a>'+
+    '<div class="fashionHeroPerks"><span>✧ Livraison partout au Maroc</span><span>✧ Échange facile</span><span>✧ Paiement à la livraison</span></div>'+
+   '</div>'+
+   '<div class="fashionHeroPhoto"><img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1200&q=85" alt="Nouvelle collection mode femme" fetchpriority="high"></div>'+
+  '</section>'+
+  '<section class="fashionHomeCategories">'+
+   '<div class="fashionHomeSectionHead"><div><span class="fashionKicker">TROUVEZ VOTRE STYLE</span><h2>Nos catégories</h2></div><a href="#shop">Voir tout <b>→</b></a></div>'+
+   '<div class="fashionHomeCategoryGrid">'+
+    cats.map(c=>'<button class="fashionCategoryTile" type="button" data-cat="'+esc(c.id)+'"><span class="fashionCategoryIcon">'+iconFor(c.name)+'</span><b>'+esc(c.name)+'</b></button>').join('')+
+   '</div>'+
+  '</section>'+
+  '<section class="fashionHomeProducts">'+
+   '<div class="fashionHomeSectionHead"><div><span class="fashionKicker">SÉLECTION DU MOMENT</span><h2>Nos nouveautés</h2><p>Les dernières pièces ajoutées à votre boutique.</p></div><a href="#new">Voir tout <b>→</b></a></div>'+
+   '<div id="homegrid" class="grid fashionGrid">'+cards(visible)+'</div>'+
+  '</section>'+
+ '</section>';
  bindCategoryButtons();
 }
 function collectionPage(type){
