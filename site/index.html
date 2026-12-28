@@ -1,6 +1,11 @@
 <!doctype html>
 <html lang="fr"><head>
 <meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.468.0/lucide.min.css">
+
 <!-- Meta Pixel Code -->
 <script>
 !function(f,b,e,v,n,t,s)
@@ -1384,6 +1389,95 @@ body.dark-mode .fashionCard .fashionProductInfo .fashionPrice .price{color:#d91e
 .modal.cartModal .btn.dark{background:#21191f!important;color:#fff!important;border:1px solid #21191f!important;opacity:1!important}
 .modal.cartModal .btn:not(.dark){background:#ed2870!important;color:#fff!important;opacity:1!important}
 
+
+/* Chantan-inspired visual system — adapted to the live Moustapha Shop store */
+:root{--ms-font-sans:'Inter','IBM Plex Sans Arabic',Arial,sans-serif;--ms-font-display:'Sora','IBM Plex Sans Arabic','Inter',sans-serif;--ms-pink:#ed2870;--ms-ink:#171116;--ms-muted:#746b72;--ms-line:#eee5ea;--ms-surface:#fff;--ms-soft:#fff5f8;--ms-shadow:0 12px 34px rgba(38,15,27,.075)}
+html{scroll-behavior:smooth}
+body{font-family:var(--ms-font-sans)!important;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,h4,.sectionTitle h1,.sectionTitle h2{font-family:var(--ms-font-display),Georgia,serif}
+button,input,textarea,select{font-family:inherit}
+.top{background:#171116!important;border-bottom:1px solid #34242c!important}
+.topbar{font-size:12px;letter-spacing:.15px}
+header.premiumHeader{background:rgba(15,10,14,.97)!important;backdrop-filter:blur(18px);box-shadow:0 12px 36px rgba(0,0,0,.16)}
+.premiumHeader .bar{height:90px;gap:24px}
+.premiumHeader .logoimg{transition:transform .25s ease}
+.premiumHeader .logo:hover .logoimg{transform:translateY(-1px)}
+.premiumHeader .search{box-shadow:0 5px 22px rgba(0,0,0,.08);border-color:#eee1e7!important}
+.premiumHeader .search input{font-family:var(--ms-font-sans);font-size:14px}
+.premiumHeader .headerIcon{transition:transform .2s ease,background .2s ease,color .2s ease}
+.premiumHeader .headerIcon:hover{transform:translateY(-2px);background:rgba(237,40,112,.14)!important;color:#ff75a5!important}
+.premiumHeader .cartIcon{position:relative}
+.premiumHeader .cartIcon span{font-family:var(--ms-font-sans);font-weight:800;box-shadow:0 3px 10px rgba(237,40,112,.28)}
+.nav{background:#fff!important;border-color:#f0e7ec!important}
+.navin{height:58px;gap:8px;font-family:var(--ms-font-sans);font-weight:700;letter-spacing:.1px}
+.navin a{padding:11px 20px;border-radius:999px;transition:all .22s ease}
+.navin a:not(.active):hover{background:#fff1f6;color:#d51e63}
+.navin a.active{background:linear-gradient(135deg,#ed2870,#cf1c62)!important;color:#fff;box-shadow:0 7px 20px rgba(237,40,112,.18)}
+.hero{isolation:isolate}
+.heroText .heroBtn,.heroBtn{border-radius:999px!important;box-shadow:0 10px 25px rgba(237,40,112,.20)!important;transition:transform .22s ease,box-shadow .22s ease,background .22s ease}
+.heroBtn:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(237,40,112,.25)!important}
+.categories{background:linear-gradient(180deg,#fff,#fffafd)!important}
+.cat{border-radius:18px;transition:transform .24s ease,background .24s ease}
+.cat:hover{transform:translateY(-4px);background:#fff5f8}
+.catpic{box-shadow:inset 0 0 0 1px rgba(237,40,112,.08);transition:transform .24s ease,box-shadow .24s ease}
+.cat:hover .catpic{transform:scale(1.04);box-shadow:0 8px 24px rgba(237,40,112,.12)}
+.section{scroll-margin-top:140px}
+.sectionTitle{align-items:end}
+.sectionTitle h1,.sectionTitle h2{letter-spacing:-.7px}
+.grid{gap:20px}
+.fashionCard{border:1px solid #eee5ea!important;border-radius:20px!important;overflow:hidden;box-shadow:0 6px 24px rgba(38,15,27,.045)!important;transition:transform .28s cubic-bezier(.2,.7,.2,1),box-shadow .28s ease,border-color .28s ease!important}
+.fashionCard:hover{transform:translateY(-5px)!important;box-shadow:0 18px 38px rgba(38,15,27,.105)!important;border-color:#f1c5d5!important}
+.fashionCard .fashionPhotoWrap{overflow:hidden}
+.fashionCard .pic img{transition:transform .55s cubic-bezier(.2,.7,.2,1)!important}
+.fashionCard:hover .pic img{transform:scale(1.045)!important}
+.fashionCard .fashionProductInfo{background:#fff!important;color:#21171c!important;padding:15px 14px 16px!important}
+.fashionCard .fashionProductInfo h3,.fashionCard .fashionProductInfo h3 a{font-family:var(--ms-font-sans)!important;color:#21171c!important;font-weight:650!important;letter-spacing:-.1px}
+.fashionCard .fashionPrice .price{font-family:var(--ms-font-display)!important;color:#df2369!important;font-weight:800!important}
+.fashionCard .productActions .btn{border-radius:999px!important;background:linear-gradient(135deg,#ed2870,#d51e65)!important;box-shadow:0 7px 18px rgba(237,40,112,.15)!important;transition:transform .2s ease,box-shadow .2s ease!important}
+.fashionCard .productActions .btn:hover{transform:translateY(-2px)!important;box-shadow:0 10px 24px rgba(237,40,112,.24)!important}
+.fashionCard .wishButton{transition:transform .2s ease,background .2s ease!important;box-shadow:0 5px 18px rgba(0,0,0,.08)}
+.fashionCard .wishButton:hover{transform:scale(1.08)}
+.fashionSwatches .productSwatch{box-shadow:0 0 0 1px rgba(0,0,0,.1);transition:transform .18s ease}
+.fashionSwatches .productSwatch:hover{transform:scale(1.13)}
+.chip,.filterChip,.fashionFilterChip{border-radius:999px;transition:all .2s ease}
+.btn{font-family:var(--ms-font-sans);font-weight:700;letter-spacing:.05px;transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
+.btn:not(:disabled):hover{transform:translateY(-1px)}
+.panel{backdrop-filter:blur(9px)!important}
+.modal{border-radius:24px!important;box-shadow:0 28px 90px rgba(20,10,17,.25)!important}
+.modal h2,.modal h3{font-family:var(--ms-font-display),var(--ms-font-sans)}
+.modal .btn{min-height:46px}
+.productDetailModal{border-radius:24px!important}
+.productDetailClose,.detailShareBtn,.detailSwatch,.detailSize{transition:all .2s ease}
+.productDetailClose:hover,.detailSwatch:hover,.detailSize:hover{transform:translateY(-1px)}
+.siteFooter{background:#171116!important}
+.siteFooter a{transition:color .2s ease}
+.siteFooter a:hover{color:#ff8eb5!important}
+.msg{border-radius:14px}
+.input,textarea,select{font-family:var(--ms-font-sans);border-radius:12px!important}
+@media(max-width:900px){
+ .premiumHeader .bar{height:82px;gap:14px}
+ .navin{height:52px;justify-content:flex-start}
+ .grid{gap:15px}
+ .fashionCard{border-radius:17px!important}
+}
+@media(max-width:700px){
+ .topbar{height:34px}
+ .premiumHeader .bar{height:72px;gap:7px}
+ .premiumHeader .logoimg{width:150px!important;height:50px!important}
+ .premiumHeader .headerIcon{width:36px!important;min-width:36px!important;height:40px!important}
+ .navin{height:47px;gap:3px}
+ .navin a{padding:9px 14px;font-size:12px}
+ .section{padding-top:36px;padding-bottom:36px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .fashionCard{border-radius:14px!important}
+ .fashionCard .fashionProductInfo{padding:10px 9px 12px!important}
+ .fashionCard .fashionProductInfo h3{font-size:12px!important;line-height:1.45!important;min-height:35px!important}
+ .fashionCard .productActions .btn{min-height:40px;font-size:11px!important}
+ .modal:not(.productDetailModal){width:100%;max-width:100%;padding:20px!important;border-radius:20px!important}
+ .modal.cartModal h2{font-size:22px}
+ .modal.cartModal .items .item{border:1px solid #eee5ea;border-radius:14px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style></head><body><noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1891584638682054&ev=PageView&noscript=1"/></noscript>
 <div class="top"><div class="wrap topbar"><div class="topitems"><div class="topitem"><span class="pink">♧</span> Livraison partout au Maroc</div><div class="topitem"><span class="pink">↻</span> Échange & retour facile</div><div class="topitem"><span class="pink">♡</span> Paiement à la livraison</div></div><div>Suivez-nous : Instagram · TikTok · Facebook</div></div></div>
 <header class="fashionHeader premiumHeader"><div class="wrap bar">
