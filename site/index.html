@@ -1590,6 +1590,43 @@ body.dark-mode #app .fashionHomeProducts .fashionCard .fashionProductInfo{backgr
 }
 @media(prefers-reduced-motion:reduce){#app .fashionCategoryTile,#app .fashionHeroButton{transition:none!important}}
 
+
+/* Top announcement bar — restore strong contrast and readable text */
+html body > .top,
+html body > .top .wrap,
+html body > .top .topbar{
+ background:#79113d!important;
+ background-color:#79113d!important;
+ color:#fff!important;
+ opacity:1!important;
+ visibility:visible!important;
+ -webkit-text-fill-color:#fff!important;
+}
+html body > .top{display:block!important;min-height:48px!important;border-bottom:1px solid #a83b68!important}
+html body > .top .topbar{
+ min-height:48px!important;height:auto!important;
+ display:flex!important;align-items:center!important;
+ justify-content:space-between!important;
+ padding:10px clamp(16px,3vw,42px)!important;
+ gap:18px!important;line-height:1.45!important;
+ font-size:13px!important;font-weight:650!important;
+}
+html body > .top .topitems{display:flex!important;align-items:center!important;gap:clamp(14px,2.5vw,34px)!important;flex-wrap:wrap!important}
+html body > .top .topitem,
+html body > .top .topbar>div:last-child{
+ color:#fff!important;opacity:1!important;visibility:visible!important;
+ -webkit-text-fill-color:#fff!important;
+ font-size:13px!important;font-weight:650!important;letter-spacing:.1px!important;
+}
+html body > .top .pink{color:#ffd1df!important;-webkit-text-fill-color:#ffd1df!important;font-weight:900!important}
+@media(max-width:700px){
+ html body > .top .topbar{min-height:38px!important;padding:8px 12px!important;justify-content:center!important;font-size:11px!important}
+ html body > .top .topitems{justify-content:center!important;gap:8px 14px!important;flex-wrap:nowrap!important}
+ html body > .top .topitem{font-size:10px!important;white-space:nowrap!important}
+ html body > .top .topitem:nth-child(n+3){display:none!important}
+ html body > .top .topbar>div:last-child{display:none!important}
+}
+
 </style></head><body><noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1891584638682054&ev=PageView&noscript=1"/></noscript>
 <div class="top"><div class="wrap topbar"><div class="topitems"><div class="topitem"><span class="pink">♧</span> Livraison partout au Maroc</div><div class="topitem"><span class="pink">↻</span> Échange & retour facile</div><div class="topitem"><span class="pink">♡</span> Paiement à la livraison</div></div><div>Suivez-nous : Instagram · TikTok · Facebook</div></div></div>
 <header class="fashionHeader premiumHeader"><div class="wrap bar">
