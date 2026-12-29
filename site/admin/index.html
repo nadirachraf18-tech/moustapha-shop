@@ -204,7 +204,26 @@ async function uploadImageFile(file){const form=new FormData();form.append("file
  }catch(e){$("revenueChart").textContent=e.message;}}
  async function loadOrders(){try{orders=(await call("/admin/orders")).orders||[];renderOrders();renderCustomers();}catch(e){$("orderRows").innerHTML='<tr><td colspan="6">'+esc(e.message)+'</td></tr>';}}
  function phoneDigits(value){let n=String(value||"").replace(/[^0-9]/g,"");if(n.startsWith("00"))n=n.slice(2);if(n.startsWith("0"))n="212"+n.slice(1);return n;}
- function orderContactMessage(o){return "Bonjour "+String(o.customer_name||"")+" 🌸, nous vous contactons concernant votre commande Moustapha Shop "+String(o.order_number||"")+".\\nMontant : "+cash(o.total)+".\\nMerci de nous confirmer si votre commande est bien validée.\\nMoustapha Shop";}
+ function orderContactMessage(o){
+   const items=Array.isArray(o.items)?o.items:[];
+   const itemLines=items.length?items.map((item,i)=>{
+     const name=item.product_name||item.name||item.title||("Article "+(i+1));
+     const qty=Number(item.quantity||item.qty||1);
+     const variant=[item.color?("Couleur : "+item.color):"",item.size?("Taille : "+item.size):""].filter(Boolean).join(" · ");
+     const lineTotal=item.line_total??item.subtotal??item.total;
+     return (i+1)+". "+name+" × "+qty+(variant?" ("+variant+")":"")+(lineTotal!=null?" — "+cash(lineTotal):"");
+   }).join("\\n"):"Détails des articles : voir la commande";
+   return "🌸 *MOUSTAPHA SHOP — CONFIRMATION DE COMMANDE*\\n\\n"+
+     "🧾 *N° commande :* "+String(o.order_number||"—")+"\\n"+
+     "👤 *Nom complet :* "+String(o.customer_name||o.name||"—")+"\\n"+
+     "📞 *Téléphone :* "+String(o.phone||"—")+"\\n"+
+     "📍 *Ville :* "+String(o.city||"—")+"\\n"+
+     "🏠 *Adresse :* "+String(o.address||o.delivery_address||"—")+"\\n\\n"+
+     "🛍️ *DÉTAILS DE LA COMMANDE*\\n"+itemLines+"\\n\\n"+
+     "💰 *Total à payer :* "+cash(o.total)+"\\n"+
+     (o.notes?"📝 *Note :* "+String(o.notes)+"\\n":"")+
+     "\\nBonjour, merci d’avoir choisi Moustapha Shop. Merci de confirmer que ces informations sont correctes afin que nous puissions préparer votre commande. 💗";
+ }
  function renderOrders(){if(!$("orderRows"))return;const q=($("orderSearch").value||"").toLowerCase(),f=$("orderFilter").value;const a=orders.filter(o=>(f==="all"||o.status===f)&&[o.order_number,o.customer_name,o.phone].some(x=>String(x||"").toLowerCase().includes(q)));$("orderRows").innerHTML=a.map(o=>{const phone=phoneDigits(o.phone);const wa=phone?'https://wa.me/'+phone+'?text='+encodeURIComponent(orderContactMessage(o)):'#';return '<tr><td><b>'+esc(o.order_number)+'</b></td><td>'+esc(o.customer_name)+'</td><td>'+esc(o.phone)+'</td><td><b>'+cash(o.total)+'</b></td><td><select class="order-status-select" data-status-id="'+esc(o.id)+'">'+Object.entries(statuses).map(([k,v])=>'<option value="'+k+'" '+(o.status===k?"selected":"")+'>'+v+'</option>').join("")+'</select></td><td>'+dateFmt(o.created_at)+'</td><td><div class="order-contact-actions"><a class="contact-btn whatsapp" href="'+wa+'" '+(phone?'target="_blank" rel="noopener noreferrer"':'aria-disabled="true"')+' title="Envoyer une confirmation WhatsApp">WhatsApp</a><a class="contact-btn call" href="'+(phone?'tel:'+phone:'#')+'" '+(!phone?'aria-disabled="true"':'')+' title="Appeler le client">Appeler</a></div></td></tr>';}).join("")||'<tr><td colspan="7"><div class="empty-state">Aucune commande trouvée.</div></td></tr>';}
  $("orderRows").addEventListener("change",async e=>{const id=e.target.dataset.statusId;if(!id)return;try{await call("/admin/orders/"+encodeURIComponent(id)+"/status",{method:"PATCH",body:JSON.stringify({status:e.target.value})});await Promise.all([loadOrders(),loadDashboard()]);}catch(err){alert(err.message);}});
  function renderCategories(){if(!$("categoryRows"))return;$("categoryRows").innerHTML=categories.map(x=>'<tr><td><input data-cat="'+esc(x.id)+'" value="'+esc(x.name)+'"></td><td>'+x.sort_order+'</td><td>'+ (x.is_active?"Active":"Masquée")+'</td><td><button class="secondary" data-save-cat="'+esc(x.id)+'">Enregistrer</button> <button class="danger" data-del-cat="'+esc(x.id)+'">Supprimer</button></td></tr>').join("")||'<tr><td>Aucune catégorie</td></tr>';}
