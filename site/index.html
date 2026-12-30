@@ -2042,7 +2042,12 @@ function applyLanguage(){
  document.documentElement.dir=ar?'rtl':'ltr';
  document.body.classList.toggle('arabic-mode',ar);
  const toggle=document.querySelector('#languageToggle');
- if(toggle){toggle.textContent=ar?'FR':'العربية';toggle.title=ar?'Passer au français':'التبديل إلى العربية';toggle.setAttribute('aria-label',toggle.title)}
+ if(toggle){
+  const label=ar?'FR':'العربية',title=ar?'Passer au français':'التبديل إلى العربية';
+  if(toggle.textContent!==label)toggle.textContent=label;
+  if(toggle.title!==title)toggle.title=title;
+  if(toggle.getAttribute('aria-label')!==title)toggle.setAttribute('aria-label',title);
+ }
  document.querySelectorAll('body *').forEach(el=>{
   if(el.children.length===0&&el.textContent.trim()){
    const original=el.textContent;
