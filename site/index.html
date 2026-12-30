@@ -1756,6 +1756,163 @@ html body > .top .pink{color:#ffd1df!important;-webkit-text-fill-color:#ffd1df!i
 }
 @media(prefers-reduced-motion:reduce){#app .fashionCategoryTile{transition:none!important}}
 
+
+/* Premium boutique header refresh — warm ivory, berry and rose gold */
+.fashionHeader{
+  background:linear-gradient(180deg,#fff 0%,#fffafc 100%)!important;
+  border-bottom:1px solid #f0e2e8!important;
+  box-shadow:0 8px 26px rgba(65,20,42,.055)!important;
+}
+.fashionHeader .bar{
+  width:min(100% - 56px,1480px)!important;
+  max-width:1480px!important;
+  height:92px!important;
+  padding:0 4px!important;
+  grid-template-columns:250px minmax(280px,1fr) 220px!important;
+  gap:clamp(20px,3vw,52px)!important;
+}
+.fashionHeader .logo{grid-column:1!important;justify-self:start!important}
+.fashionHeader .logoimg{
+  width:238px!important;height:70px!important;
+  object-fit:contain!important;object-position:left center!important;
+  filter:none!important;
+  transition:transform .25s ease!important;
+}
+.fashionHeader .logo:hover .logoimg{transform:translateY(-1px) scale(1.015)}
+.fashionHeader .search{
+  display:flex!important;position:relative!important;inset:auto!important;
+  width:100%!important;max-width:650px!important;height:50px!important;
+  margin:0 auto!important;border:1px solid #ead6df!important;
+  border-radius:999px!important;background:#fff!important;
+  box-shadow:0 5px 18px rgba(99,30,59,.055)!important;
+  overflow:hidden!important;
+}
+.fashionHeader .search input{
+  min-width:0!important;flex:1!important;padding:0 22px!important;
+  border:0!important;border-radius:999px 0 0 999px!important;
+  background:transparent!important;color:#34232b!important;
+  font-size:14px!important;outline:none!important;
+}
+.fashionHeader .search input::placeholder{color:#a99aa1!important}
+.fashionHeader .search button{
+  width:58px!important;height:50px!important;flex:0 0 58px!important;
+  border:0!important;border-radius:0 999px 999px 0!important;
+  background:linear-gradient(135deg,#e82b78,#a91452)!important;
+  color:#fff!important;display:grid!important;place-items:center!important;
+}
+.fashionHeader .search button svg,
+.fashionHeader .headerIcon svg{
+  width:23px!important;height:23px!important;fill:none!important;
+  stroke:currentColor!important;stroke-width:1.8!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+.fashionHeader .actions{
+  grid-column:3!important;justify-self:end!important;
+  gap:13px!important;align-items:center!important;
+}
+.fashionHeader .headerIcon{
+  width:44px!important;height:44px!important;border-radius:50%!important;
+  background:#fff!important;border:1px solid #f0e3e9!important;
+  color:#4a2637!important;font-size:22px!important;
+  transition:all .22s ease!important;
+}
+.fashionHeader .headerIcon:hover{
+  color:#d51e68!important;background:#fff3f7!important;
+  border-color:#e9b4ca!important;transform:translateY(-2px)!important;
+  box-shadow:0 6px 16px rgba(190,35,99,.10)!important;
+}
+.fashionHeader .cartIcon span{
+  top:-3px!important;right:-3px!important;width:19px!important;height:19px!important;
+  background:#d51e68!important;color:#fff!important;border:2px solid #fff!important;
+  font-size:10px!important;font-weight:800!important;
+}
+.fashionHeader .themeToggle{font-size:20px!important}
+.top{
+  display:block!important;background:linear-gradient(100deg,#76113c,#95164d 55%,#76113c)!important;
+  color:#fff!important;border:0!important;
+}
+html body>.top .topbar{
+  width:min(100% - 56px,1480px)!important;max-width:1480px!important;
+  min-height:40px!important;height:40px!important;padding:0!important;
+  margin:auto!important;font-size:12px!important;letter-spacing:.15px!important;
+}
+html body>.top .topitems{gap:clamp(15px,2.7vw,38px)!important}
+html body>.top .topitem,
+html body>.top .topbar>div:last-child{
+  font-size:12px!important;font-weight:650!important;color:#fff!important;
+}
+html body>.top .pink{color:#ffd2e1!important}
+.nav{
+  background:#fff!important;border:0!important;
+  border-top:1px solid #f6edf1!important;
+  border-bottom:1px solid #f0e5ea!important;
+}
+.navin{
+  max-width:900px!important;height:54px!important;
+  justify-content:center!important;gap:clamp(25px,4vw,58px)!important;
+}
+.navin a{
+  position:relative!important;padding:17px 2px 15px!important;
+  border-radius:0!important;background:transparent!important;
+  color:#49323d!important;font-size:11px!important;
+  font-weight:750!important;letter-spacing:1.05px!important;
+}
+.navin a:after{
+  content:""!important;position:absolute!important;
+  left:50%!important;right:auto!important;bottom:7px!important;
+  width:0!important;height:2px!important;border-radius:3px!important;
+  background:#d51e68!important;transform:translateX(-50%)!important;
+  transition:width .22s ease!important;
+}
+.navin a:hover:after,.navin a.active:after{
+  width:calc(100% - 4px)!important;
+}
+.navin a.active,.navin a:hover{
+  color:#c51d60!important;background:transparent!important;
+}
+@media(max-width:900px){
+ .fashionHeader .bar{
+  width:calc(100% - 32px)!important;
+  grid-template-columns:190px minmax(160px,1fr) 170px!important;gap:15px!important;
+ }
+ .fashionHeader .logoimg{width:185px!important;height:60px!important}
+ .fashionHeader .actions{gap:8px!important}
+ .fashionHeader .headerIcon{width:40px!important;height:40px!important}
+}
+@media(max-width:700px){
+ html body>.top .topbar{
+  width:100%!important;min-height:35px!important;height:35px!important;
+  padding:0 10px!important;justify-content:center!important;
+ }
+ html body>.top .topitems{gap:12px!important}
+ html body>.top .topitem{font-size:9px!important}
+ .fashionHeader .bar{
+  width:100%!important;height:68px!important;min-height:68px!important;
+  padding:0 13px!important;grid-template-columns:1fr auto!important;gap:8px!important;
+ }
+ .fashionHeader .logo{grid-column:1!important;justify-self:start!important}
+ .fashionHeader .logoimg{width:158px!important;height:52px!important}
+ .fashionHeader .actions{grid-column:2!important;gap:7px!important}
+ .fashionHeader .headerIcon{width:35px!important;height:36px!important;font-size:19px!important}
+ .fashionHeader .headerIcon svg{width:20px!important;height:20px!important}
+ .fashionHeader .themeToggle{display:none!important}
+ .fashionHeader .search{
+  display:none!important;position:absolute!important;top:62px!important;
+  right:12px!important;left:12px!important;width:auto!important;
+  max-width:none!important;height:46px!important;z-index:80!important;
+ }
+ .fashionHeader .search.search-open{display:flex!important}
+ .fashionHeader .search button{height:46px!important}
+ .navin{height:45px!important;justify-content:flex-start!important;gap:25px!important;padding:0 16px!important}
+ .navin a{font-size:10px!important;padding:14px 0!important}
+}
+@media(max-width:380px){
+ .fashionHeader .logoimg{width:135px!important}
+ .fashionHeader .actions{gap:4px!important}
+ .fashionHeader .headerIcon{width:32px!important}
+ .navin{gap:19px!important}
+}
+
 </style></head><body><noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1891584638682054&ev=PageView&noscript=1"/></noscript>
 <div class="top"><div class="wrap topbar"><div class="topitems"><div class="topitem"><span class="pink">♧</span> Livraison partout au Maroc</div><div class="topitem"><span class="pink">↻</span> Échange & retour facile</div><div class="topitem"><span class="pink">♡</span> Paiement à la livraison</div></div><div>Suivez-nous : Instagram · TikTok · Facebook</div></div></div>
 <header class="fashionHeader premiumHeader"><div class="wrap bar">
