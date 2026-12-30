@@ -1972,12 +1972,27 @@ html body>.top .pink{color:#ffd2e1!important}
  .fashionHeader .actions .headerIcon svg{width:20px!important;height:20px!important}
 }
 
+
+/* Language switch and Arabic layout */
+.languageToggle{flex:0 0 auto;min-width:48px;height:40px;padding:0 12px;border:1px solid #d8a9bd;border-radius:22px;background:#fff;color:#8b1749;font-size:13px;font-weight:800;cursor:pointer}
+.languageToggle:hover{background:#fff0f5;border-color:#d51e68}
+.arabic-mode{direction:rtl;font-family:Tahoma,Arial,sans-serif}
+.arabic-mode .topbar,.arabic-mode .navin,.arabic-mode .bar{direction:rtl}
+.arabic-mode .fashionHeroCopy,.arabic-mode .fashionListingHead,.arabic-mode .productDetailInfo{text-align:right}
+.arabic-mode .fashionHeroCopy h1,.arabic-mode .fashionHeroCopy p{direction:rtl}
+.arabic-mode .fashionHomeSectionHead,.arabic-mode .fashionFilterRow{direction:rtl}
+.arabic-mode .search input{text-align:right}
+.arabic-mode .productDetailBenefits,.arabic-mode .productDetailActions{direction:rtl}
+.arabic-mode input,.arabic-mode textarea,.arabic-mode select{text-align:right}
+@media(max-width:700px){.languageToggle{height:36px;min-width:42px;padding:0 8px;font-size:12px}}
+
 </style></head><body><noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1891584638682054&ev=PageView&noscript=1"/></noscript>
 <div class="top"><div class="wrap topbar"><div class="topitems"><div class="topitem"><span class="pink">♧</span> Livraison partout au Maroc</div><div class="topitem"><span class="pink">↻</span> Échange & retour facile</div><div class="topitem"><span class="pink">♡</span> Paiement à la livraison</div></div><div>Suivez-nous : Instagram · TikTok · Facebook</div></div></div>
 <header class="fashionHeader premiumHeader"><div class="wrap bar">
 <a class="logo" href="#/" aria-label="Moustapha Shop"><img class="logoimg" src="./logo.svg?v=7" alt="Moustapha Shop" id="siteLogo"></a>
 <div class="search premiumSearch"><input placeholder="Rechercher un produit..." aria-label="Rechercher un produit" oninput="searchProducts(this.value)"><button type="button" aria-label="Rechercher" onclick="searchProducts(document.querySelector('header .search input').value)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.7"/><path d="m16 16 5 5"/></svg></button></div>
 <div class="actions premiumActions">
+<button class="languageToggle" id="languageToggle" type="button" onclick="toggleLanguage()" aria-label="Changer la langue" title="Changer la langue">العربية</button>
 <button class="headerIcon mobileSearchToggle" type="button" aria-label="Rechercher" onclick="document.querySelector('header .search').classList.toggle('search-open');document.querySelector('header .search input').focus()"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.7"/><path d="m16 16 5 5"/></svg></button>
 <button class="headerIcon wishlistIcon" type="button" aria-label="Favoris" title="Favoris" onclick="showWishlist()"><svg viewBox="0 0 24 24"><path d="M20.8 8.8c0 5.1-8.8 10.3-8.8 10.3S3.2 13.9 3.2 8.8A4.7 4.7 0 0 1 12 6.5a4.7 4.7 0 0 1 8.8 2.3Z"/></svg></button>
 
@@ -1990,6 +2005,58 @@ html body>.top .pink{color:#ffd2e1!important}
 <div class="panel" id="panel"><div class="modal" id="modal"></div></div>
 
 <script>
+
+
+/* Moustapha Shop bilingual interface: French / Arabic */
+const MS_LANG_KEY='ms_language';
+let msLanguage=safeStorageGet(MS_LANG_KEY,'fr')==='ar'?'ar':'fr';
+const MS_AR_TEXT={
+'Accueil':'الرئيسية','Nouveautés':'جديدنا','Promotions':'تخفيضات','À propos':'من نحن','Contact':'اتصل بنا',
+'Rechercher un produit...':'ابحث عن منتج...','Rechercher un produit':'البحث عن منتج','Rechercher':'بحث',
+'Favoris':'المفضلة','Panier':'السلة','Mode nuit':'الوضع الليلي','Mode jour':'الوضع النهاري',
+'La mode féminine,':'أناقة المرأة،','en toute élégance.':'بكل أناقة.','Des pièces tendance, des détails raffinés et des looks pensés pour vous accompagner chaque jour.':'قطع عصرية وتفاصيل راقية وإطلالات ترافقك كل يوم.',
+'Découvrir la collection':'اكتشفي المجموعة','Livraison partout au Maroc':'التوصيل لجميع أنحاء المغرب','Échange facile':'استبدال سهل','Paiement à la livraison':'الدفع عند الاستلام',
+'TROUVEZ VOTRE STYLE':'اكتشفي أسلوبك','Nos catégories':'أصنافنا','Voir tout':'عرض الكل','SÉLECTION DU MOMENT':'اختياراتنا','Nos nouveautés':'أحدث المنتجات','Les dernières pièces ajoutées à votre boutique.':'آخر القطع المضافة إلى متجرك.',
+'Nos collections':'مجموعاتنا','Les essentiels de votre dressing':'أساسيات أناقتك','Tous':'الكل','Filtrer et trier':'تصفية وترتيب','Plus récents':'الأحدث','Prix croissant':'السعر تصاعدياً','Prix décroissant':'السعر تنازلياً','Nom A-Z':'الاسم من A إلى Z','Toutes les tailles':'جميع المقاسات','Toutes les couleurs':'جميع الألوان','Tous les prix':'جميع الأسعار','Moins de 200 DH':'أقل من 200 درهم','200–400 DH':'من 200 إلى 400 درهم','Plus de 400 DH':'أكثر من 400 درهم',
+'Mes favoris':'منتجاتي المفضلة','Panier vide.':'السلة فارغة.','Votre panier':'سلة المشتريات','Total produits:':'مجموع المنتجات:','Commander':'اطلبي الآن','Fermer':'إغلاق','Finaliser la commande':'إتمام الطلب','Nom':'الاسم','Téléphone':'الهاتف','Ville':'المدينة','Adresse':'العنوان','Note':'ملاحظة','Confirmer la commande → WhatsApp':'تأكيد الطلب ← واتساب','Retour':'رجوع','Choisir une couleur':'اختاري اللون','Couleur :':'اللون:','Taille':'المقاس','Choisir':'اختاري','Guide des tailles':'دليل المقاسات','Stock disponible :':'المخزون المتوفر:','Épuisé':'نفد المخزون','Aucune taille disponible':'لا توجد مقاسات متاحة','Ajouter au panier':'أضيفي إلى السلة','Partager le produit ↗':'مشاركة المنتج ↗','Vous aimerez aussi':'قد يعجبك أيضاً','Découvrez ce modèle de Moustapha Shop.':'اكتشفي هذا الموديل من موستافا شوب.',
+'Livraison partout au Maroc':'التوصيل لجميع أنحاء المغرب','Paiement à la livraison':'الدفع عند الاستلام','Retour sous 7 jours':'إرجاع خلال 7 أيام','Veuillez choisir la taille.':'يرجى اختيار المقاس.','Veuillez choisir la couleur.':'يرجى اختيار اللون.','Veuillez remplir les champs obligatoires.':'يرجى ملء جميع الخانات المطلوبة.',
+'Commande enregistrée':'تم تسجيل الطلب','La commande':'الطلب','est prête.':'جاهز.','Ouverture de WhatsApp…':'جاري فتح واتساب…','À propos de Moustapha Shop':'من نحن - موستافا شوب','La mode féminine, avec style et simplicité.':'أناقة نسائية بأسلوب بسيط ومميز.','Bienvenue chez Moustapha Shop, votre boutique dédiée à la mode femme. Découvrez une sélection de vêtements et de styles pour composer vos looks au quotidien et trouver vos pièces préférées.':'مرحباً بك في موستافا شوب، متجرك المتخصص في الأزياء النسائية. اكتشفي تشكيلة من الملابس والإطلالات لتجدي قطعك المفضلة.',
+'Nous préparons vos commandes avec soin et proposons la livraison à Casablanca ainsi que partout au Maroc.':'نجهز طلباتك بعناية ونوفر التوصيل داخل الدار البيضاء وجميع أنحاء المغرب.','Contactez-nous':'تواصلي معنا','Une question sur un article ou une commande ? Nous sommes à votre écoute.':'لديك سؤال حول منتج أو طلب؟ نحن رهن إشارتك.','Casablanca, Hay El Hassani, Rue 80':'الدار البيضاء، الحي الحسني، زنقة 80','Nous contacter sur WhatsApp':'تواصلي معنا عبر واتساب','Suivre ma commande':'تتبع طلبي','Politique de confidentialité':'سياسة الخصوصية','Boutique':'المتجر','Mode féminine · Livraison partout au Maroc':'أزياء نسائية · التوصيل لجميع أنحاء المغرب','Tous droits réservés.':'جميع الحقوق محفوظة.'
+};
+const MS_FR_TEXT=Object.fromEntries(Object.entries(MS_AR_TEXT).map(([k,v])=>[v,k]));
+function msTranslateText(value){
+ if(msLanguage!=='ar')return MS_FR_TEXT[value]||value;
+ if(MS_AR_TEXT[value])return MS_AR_TEXT[value];
+ let out=value;
+ for(const [fr,ar] of Object.entries(MS_AR_TEXT)){
+  if(out.startsWith(fr))out=ar+out.slice(fr.length);
+ }
+ return out;
+}
+function applyLanguage(){
+ const ar=msLanguage==='ar';
+ document.documentElement.lang=ar?'ar':'fr';
+ document.documentElement.dir=ar?'rtl':'ltr';
+ document.body.classList.toggle('arabic-mode',ar);
+ const toggle=document.querySelector('#languageToggle');
+ if(toggle){toggle.textContent=ar?'FR':'العربية';toggle.title=ar?'Passer au français':'التبديل إلى العربية';toggle.setAttribute('aria-label',toggle.title)}
+ document.querySelectorAll('body *').forEach(el=>{
+  if(el.children.length===0&&el.textContent.trim()){
+   const original=el.textContent;
+   const translated=msTranslateText(original.trim());
+   if(translated!==original.trim())el.textContent=original.replace(original.trim(),translated);
+  }
+  for(const attr of ['placeholder','aria-label','title']){
+   if(el.hasAttribute(attr)){const old=el.getAttribute(attr),next=msTranslateText(old);if(next!==old)el.setAttribute(attr,next)}
+  }
+ });
+}
+function toggleLanguage(){
+ msLanguage=msLanguage==='fr'?'ar':'fr';
+ safeStorageSet(MS_LANG_KEY,msLanguage);
+ applyLanguage();
+}
+window.toggleLanguage=toggleLanguage;
 
 function safeStorageGet(key,fallback=null){try{return window.localStorage.getItem(key)??fallback}catch(e){return fallback}}
 function safeStorageSet(key,value){try{window.localStorage.setItem(key,String(value));return true}catch(e){return false}}
@@ -2005,6 +2072,9 @@ function toggleSiteTheme(){
 }
 window.toggleSiteTheme=toggleSiteTheme;
 setSiteTheme(safeStorageGet('ms_theme','light'));
+applyLanguage();
+const msLanguageObserver=new MutationObserver(()=>applyLanguage());
+msLanguageObserver.observe(document.body,{childList:true,subtree:true,characterData:true});
 
 const MS_API='https://moustapha-shop-api.nadirachraf18.workers.dev';
 
