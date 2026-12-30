@@ -2025,12 +2025,15 @@ const MS_AR_TEXT={
 };
 const MS_FR_TEXT=Object.fromEntries(Object.entries(MS_AR_TEXT).map(([k,v])=>[v,k]));
 function msTranslateText(value){
- if(msLanguage!=='ar')return MS_FR_TEXT[value]||value;
- if(MS_AR_TEXT[value])return MS_AR_TEXT[value];
- let out=value;
- for(const [fr,ar] of Object.entries(MS_AR_TEXT)){
-  if(out.startsWith(fr))out=ar+out.slice(fr.length);
+ if(msLanguage==='ar'){
+  if(MS_AR_TEXT[value])return MS_AR_TEXT[value];
+  let out=value;
+  for(const [fr,ar] of Object.entries(MS_AR_TEXT)){if(out.startsWith(fr))out=ar+out.slice(fr.length)}
+  return out;
  }
+ if(MS_FR_TEXT[value])return MS_FR_TEXT[value];
+ let out=value;
+ for(const [ar,fr] of Object.entries(MS_FR_TEXT)){if(out.startsWith(ar))out=fr+out.slice(ar.length)}
  return out;
 }
 function applyLanguage(){
