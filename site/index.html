@@ -2481,7 +2481,7 @@ function productDetails(id){
  const sizeButtons=sizes.length?'<div class="detailOptionBlock"><b>Taille</b><div class="detailSizes">'+sizes.map(v=>'<button type="button" class="detailSize" data-size="'+esc(v)+'" onclick="chooseDetailSize(&quot;'+p.id+'&quot;,&quot;'+esc(v)+'&quot;)">'+esc(v)+'</button>').join('')+'</div><select id="detail_size" class="detailSizeValue" aria-label="Taille"><option value="">Choisir</option>'+sizes.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('')+'</select><button type="button" class="chip" onclick="showSizeGuide()">Guide des tailles</button></div>':'';
  const related=products.filter(x=>x.id!==p.id&&x.category_id===p.category_id).slice(0,4);
  modal.classList.remove('cartModal');modal.classList.add('productDetailModal');
- modal.innerHTML='<div class="productDetailTop"><span class="productDetailBrand">MOUSTAPHA SHOP</span><button class="productDetailClose" onclick="closePanel()" aria-label="Fermer">×</button></div><div class="productDetailLayout"><div class="productDetailGallery"><div id="detailGalleryStage" class="detailGalleryStage"></div><div class="detailGalleryFooter"><div id="detailGalleryThumbs" class="detailGalleryThumbs"></div><span id="detailGalleryCount"></span></div></div><div class="productDetailInfo"><div class="productDetailEyebrow">'+esc(p.category_name||'COLLECTION')+'</div><h2>'+esc(p.name)+'</h2><p class="productDetailDescription">'+esc(p.description||'Découvrez ce modèle de Moustapha Shop.')+'</p><div class="productDetailPrice">'+money(p.price)+(p.old_price?'<del>'+money(p.old_price)+'</del>':'')+'</div>'+colorButtons+sizeButtons+'<div id="variantAvailability" class="detailStockLine">Stock disponible : '+Number(p.stock||0)+'</div>'+(p.video_url?((/\\.(mp4|webm|ogg)(\\?|$)/i.test(p.video_url))?'<section class="productQualityVideo"><h3>'+esc(p.videos?.[0]?.title||"Voir la qualité")+'</h3><video controls playsinline preload="metadata" src="'+esc(p.video_url)+'"></video></section>':'<a class="btn dark productQualityLink" href="'+esc(p.video_url)+'" target="_blank" rel="noopener">▶ '+esc(p.videos?.[0]?.title||"Voir la qualité")+'</a>'):'')+'<div class="productDetailBenefits"><span>♧ Livraison partout au Maroc</span><span>✓ Paiement à la livraison</span><span>↻ Retour sous 7 jours</span></div><div class="productDetailActions"><button class="btn" type="button" onclick="quickOrder(&quot;'+p.id+'&quot;)">Commander</button><button class="btn dark" id="addDetailBtn" type="button" onclick="addFromDetails(&quot;'+p.id+'&quot;)">Ajouter au panier</button><button class="detailShareBtn" type="button" onclick="copyProductLink(&quot;'+p.id+'&quot;)">Partager le produit ↗</button></div></div></div>'+(related.length?'<section class="productDetailRelated"><h3>Vous aimerez aussi</h3><div class="grid">'+cards(related)+'</div></section>':'');
+ modal.innerHTML='<div class="productDetailTop"><span class="productDetailBrand">MOUSTAPHA SHOP</span><button class="productDetailClose" onclick="closePanel()" aria-label="Fermer">×</button></div><div class="productDetailLayout"><div class="productDetailGallery"><div id="detailGalleryStage" class="detailGalleryStage"></div><div class="detailGalleryFooter"><div id="detailGalleryThumbs" class="detailGalleryThumbs"></div><span id="detailGalleryCount"></span></div></div><div class="productDetailInfo"><div class="productDetailEyebrow">'+esc(p.category_name||'COLLECTION')+'</div><h2>'+esc(p.name)+'</h2><p class="productDetailDescription">'+esc(p.description||'Découvrez ce modèle de Moustapha Shop.')+'</p><div class="productDetailPrice">'+money(p.price)+(p.old_price?'<del>'+money(p.old_price)+'</del>':'')+'</div>'+colorButtons+sizeButtons+'<div id="variantAvailability" class="detailStockLine">Stock disponible : '+Number(p.stock||0)+'</div><div class="detailPurchaseMeta"><span>✓ Livraison partout au Maroc</span><span>✓ Paiement à la livraison</span><span>↻ Retour sous 7 jours</span></div><div class="detailQuantityRow"><b>Quantité</b><div class="detailQtyControl"><button type="button" onclick="changeDetailQty(-1)" aria-label="Diminuer">−</button><output id="detailQty">1</output><button type="button" onclick="changeDetailQty(1)" aria-label="Augmenter">+</button></div></div>'+(p.video_url?((/\\.(mp4|webm|ogg)(\\?|$)/i.test(p.video_url))?'<section class="productQualityVideo"><h3>'+esc(p.videos?.[0]?.title||"Voir la qualité")+'</h3><video controls playsinline preload="metadata" src="'+esc(p.video_url)+'"></video></section>':'<a class="btn dark productQualityLink" href="'+esc(p.video_url)+'" target="_blank" rel="noopener">▶ '+esc(p.videos?.[0]?.title||"Voir la qualité")+'</a>'):'')+'<div class="productDetailActions"><button class="btn" type="button" onclick="quickOrder(&quot;'+p.id+'&quot;)">Acheter maintenant</button><button class="btn dark" id="addDetailBtn" type="button" onclick="addFromDetails(&quot;'+p.id+'&quot;)">Ajouter au panier</button><button class="detailShareBtn" type="button" onclick="copyProductLink(&quot;'+p.id+'&quot;)">Partager le produit ↗</button></div></div></div>'+(related.length?'<section class="productDetailRelated"><h3>Vous aimerez aussi</h3><div class="grid">'+cards(related)+'</div></section>':'');
  renderDetailGallery(id);
  if(colors.length)document.querySelector('#detailColorOptions')?.setAttribute('hidden','');
  panel.classList.add('open');applyProductSeo(p);
@@ -2550,7 +2550,8 @@ function checkout(){
 const rows=cart.map(x=>{const p=products.find(p=>p.id===x.id);if(!p)return '';return '<div class="item" style="display:block"><b>'+esc(p.name)+'</b><div class="muted">'+money(p.price)+' × '+x.qty+(x.size?' · Taille: '+esc(x.size):'')+(x.color?' · Couleur: '+esc(x.color):'')+'</div></div>'}).join('');
 modal.innerHTML='<h2>Finaliser la commande</h2><div class="items">'+rows+'</div><div class="row"><label>Nom<input class="input" id="n"></label><label>Téléphone<input class="input" id="p"></label></div><div class="row"><label>Ville'+cityAutocompleteField('c')+'</label><label>Adresse<input class="input" id="a"></label></div><label>Note<textarea class="input" id="note"></textarea></label><button class="btn" onclick="sendOrder()">Confirmer la commande → WhatsApp</button> <button class="btn dark" onclick="openCart()">Retour</button>'
 }
-function addFromDetails(id){const p=products.find(x=>x.id===id);if(!p)return;const size=document.querySelector('#detail_size')?.value||null;const color=document.querySelector('#detail_color')?.value||null;if((p.sizes||[]).length&&!size)return alert('Veuillez choisir la taille.');if((p.colors||[]).length&&!color)return alert('Veuillez choisir la couleur.');add(id,size,color);closePanel()}
+function changeDetailQty(delta){const out=document.querySelector('#detailQty');if(!out)return;const next=Math.max(1,Math.min(99,Number(out.textContent||1)+Number(delta||0)));out.textContent=String(next)}
+function addFromDetails(id){const p=products.find(x=>x.id===id);if(!p)return;const size=document.querySelector('#detail_size')?.value||null;const color=document.querySelector('#detail_color')?.value||null;const qty=Math.max(1,Number(document.querySelector('#detailQty')?.textContent||1));if((p.sizes||[]).length&&!size)return alert('Veuillez choisir la taille.');if((p.colors||[]).length&&!color)return alert('Veuillez choisir la couleur.');const key=id+'|'+(size||'')+'|'+(color||''),variantKey=(color||'')+'|'+(size||''),has=p.variant_stock&&Object.keys(p.variant_stock).length,available=has?Number(p.variant_stock[variantKey]||0):Number(p.stock||0),existing=cart.find(x=>x.key===key);if((existing?.qty||0)+qty>available)return alert('Stock insuffisant. Quantité disponible : '+Math.max(0,available-(existing?.qty||0)));if(existing)existing.qty+=qty;else cart.push({key,id,qty,size:size||null,color:color||null});save();closePanel();alert('Produit ajouté au panier.')}
 async function sendOrder(){
 const name=document.querySelector('#n').value.trim(),phone=document.querySelector('#p').value.trim(),city=document.querySelector('#c').value.trim(),address=document.querySelector('#a').value.trim(),note=document.querySelector('#note').value.trim();
 if(!name||!phone||!city||!address)return alert('Veuillez remplir les champs obligatoires.');
@@ -2576,3 +2577,56 @@ window.addEventListener('hashchange',render);window.copyProductLink=copyProductL
 save();render();load().catch(e=>{console.error('Moustapha Shop initialization failed:',e);const box=document.querySelector('#shopLoadNotice');if(box)box.innerHTML='<div class="msg danger"><b>Erreur de chargement de la boutique</b><p>'+esc(e?.message||String(e))+'</p><button class="btn" onclick="load()">Réessayer</button></div>';else app.innerHTML='<section class="section wrap"><div class="msg danger">Erreur de chargement : '+esc(e?.message||String(e))+'</div></section>';});startShopAutoRefresh();
 </script></body></html>
 
+
+/* Product purchase experience: clean marketplace-style layout */
+.modal.productDetailModal{width:min(1180px,96vw)!important;max-width:1180px!important;padding:clamp(14px,2.3vw,28px)!important;border:1px solid #eee5e9!important;border-radius:20px!important;background:#fff!important}
+.productDetailTop{padding-bottom:12px;border-bottom:1px solid #f0e8ec}
+.productDetailBrand{font-size:12px!important;letter-spacing:2.5px!important}
+.productDetailLayout{grid-template-columns:minmax(0,1.08fr) minmax(320px,.92fr)!important;gap:clamp(20px,3vw,42px)!important}
+.productDetailGallery{position:sticky;top:0}
+.detailGalleryStage{aspect-ratio:1/1.08!important;background:#f7f5f5!important;border-radius:15px!important}
+.detailGalleryStage img{object-fit:contain!important;padding:10px}
+.detailGalleryFooter{margin-top:14px}
+.productDetailInfo{padding:5px 0!important}
+.productDetailEyebrow{font-size:11px!important;letter-spacing:1.8px!important;color:#a3265a!important}
+.productDetailInfo h2{font-family:Inter,Arial,sans-serif!important;font-size:clamp(24px,2.5vw,32px)!important;font-weight:750!important;letter-spacing:-.7px!important;line-height:1.2!important;margin-bottom:10px!important}
+.productDetailDescription{font-size:14px!important;color:#6d6268!important;line-height:1.65!important}
+.productDetailPrice{display:flex;align-items:center;gap:12px;font-size:29px!important;color:#171116!important;margin:16px 0 18px!important}
+.productDetailPrice del{font-size:15px!important;color:#999!important}
+.detailOptionBlock{margin:16px 0!important}
+.detailOptionBlock>b{font-size:14px!important}
+.detailSwatches{gap:9px!important}
+.detailSwatch{min-width:58px!important;min-height:58px!important;border-radius:11px!important}
+.detailSwatch>span{width:29px!important;height:29px!important}
+.detailSizes{gap:8px!important}
+.detailSize{min-width:48px!important;height:43px!important;border-radius:8px!important}
+.detailStockLine{margin:12px 0!important;padding:10px 12px!important;background:#f8f6f7!important;border-radius:9px!important;color:#554a50!important}
+.detailPurchaseMeta{display:grid;gap:9px;margin:15px 0;padding:14px 15px;background:#f8f7f8;border:1px solid #f0eaed;border-radius:11px;color:#51464c;font-size:13px;font-weight:600}
+.detailPurchaseMeta span:first-child{color:#24734d}
+.detailQuantityRow{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:17px 0}
+.detailQuantityRow>b{font-size:14px}
+.detailQtyControl{display:inline-flex;align-items:center;border:1px solid #e5dce1;border-radius:9px;overflow:hidden;height:40px}
+.detailQtyControl button{width:40px;height:40px;border:0;background:#faf7f8;color:#21191e;font-size:21px;cursor:pointer}
+.detailQtyControl output{min-width:42px;text-align:center;font-weight:800}
+.productDetailActions{display:grid;grid-template-columns:1fr 1fr!important;gap:10px!important;margin-top:17px}
+.productDetailActions .btn{min-height:49px!important;border-radius:9px!important;font-size:14px!important}
+.productDetailActions .btn:first-child{background:#ed2870!important;color:#fff!important}
+.productDetailActions .btn:nth-child(2){background:#21191f!important;color:#fff!important}
+.productDetailActions .detailShareBtn{grid-column:1/-1}
+@media(max-width:720px){
+ .modal.productDetailModal{width:100%!important;max-width:100%!important;max-height:calc(100dvh - 12px)!important;padding:11px!important;border-radius:15px!important}
+ .productDetailTop{margin-bottom:10px;padding-bottom:8px}
+ .productDetailLayout{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+ .productDetailGallery{position:relative}
+ .detailGalleryStage{aspect-ratio:1/1!important;max-height: min(58vh,460px);}
+ .detailGalleryStage img{padding:4px}
+ .detailGalleryFooter{margin-top:8px}
+ .productDetailInfo h2{font-size:23px!important;margin-bottom:7px!important}
+ .productDetailDescription{font-size:13px!important;margin-bottom:8px!important}
+ .productDetailPrice{font-size:25px!important;margin:11px 0 13px!important}
+ .detailPurchaseMeta{grid-template-columns:1fr 1fr;gap:8px;padding:11px;font-size:11px}
+ .detailPurchaseMeta span:last-child{grid-column:1/-1}
+ .productDetailActions{grid-template-columns:1fr 1fr!important;position:sticky;bottom:-11px;background:#fff;padding:10px 0 max(7px,env(safe-area-inset-bottom));z-index:4;border-top:1px solid #eee7eb}
+ .productDetailActions .btn{font-size:12px!important;padding:11px 8px!important;min-height:45px!important}
+ .productDetailActions .detailShareBtn{grid-column:1/-1}
+}
