@@ -2089,6 +2089,16 @@ html body>.top .pink{color:#ffd2e1!important}
 .productZoomTools span{min-width:48px;text-align:center;font-size:12px;font-weight:700}
 body.productZoomOpen{overflow:hidden}
 @media(max-width:600px){.productZoomViewer{padding:68px 8px 12px}.productZoomClose{top:12px;right:12px}.productZoomTools{top:12px;left:10px;transform:none;gap:5px}.productZoomTools button:last-child{font-size:11px;padding:0 8px}}
+
+/* Drag-to-rotate product gallery (multi-angle photo sequence) */
+#detailGalleryStage{position:relative;touch-action:pan-y}
+#detailGalleryStage.rotating{cursor:ew-resize}
+#detailGalleryStage.rotating img{pointer-events:none}
+#detailGalleryStage.dragging{cursor:grabbing;user-select:none}
+.rotate360Button{position:absolute;left:14px;bottom:14px;z-index:3;border:1px solid rgba(255,255,255,.8);border-radius:24px;padding:10px 15px;background:rgba(24,15,21,.88);color:#fff;font-weight:800;font-size:12px;box-shadow:0 5px 18px rgba(0,0,0,.16);cursor:pointer}
+.rotate360Button.active{background:#ed2870;border-color:#ed2870}
+.rotate360Hint{position:absolute;right:12px;bottom:17px;z-index:2;color:#65545d;background:rgba(255,255,255,.88);border-radius:20px;padding:6px 9px;font-size:10px;pointer-events:none}
+#detailGalleryStage.rotating .rotate360Hint{display:block}
 </style></head><body><noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1891584638682054&ev=PageView&noscript=1"/></noscript>
 <div class="top"><div class="wrap topbar"><div class="topitems"><div class="topitem"><span class="pink">♧</span> Livraison partout au Maroc</div><div class="topitem"><span class="pink">↻</span> Échange & retour facile</div><div class="topitem"><span class="pink">♡</span> Paiement à la livraison</div></div><div>Suivez-nous : Instagram · TikTok · Facebook</div></div></div>
 <header class="fashionHeader premiumHeader"><div class="wrap bar">
@@ -2590,13 +2600,38 @@ function renderDetailGallery(id,color='',selected=''){
  const p=products.find(x=>x.id===id);if(!p)return;
  const urls=colorGallery(p,color),main=selected&&urls.includes(selected)?selected:(urls[0]||'');
  const stage=document.querySelector('#detailGalleryStage'),thumbs=document.querySelector('#detailGalleryThumbs');
- if(stage)stage.innerHTML=main?'<img id="productMainImage" src="'+esc(main)+'" alt="'+esc(p.name)+' – '+esc(color||'Vue principale')+'" onclick="openProductZoom()" style="width:100%;height:100%;object-fit:contain;cursor:zoom-in">':'<span class="muted">Aucune photo disponible</span>';
+ if(stage)stage.innerHTML=main?'<img id="productMainImage" src="'+esc(main)+'" alt="'+esc(p.name)+' – '+esc(color||'Vue principale')+'" onclick="openProductZoom()" style="width:100%;height:100%;object-fit:contain;cursor:zoom-in">'+(urls.length>=4?'<button type="button" class="rotate360Button" onclick="toggleProductRotation()" aria-pressed="false">↻ Vue 360°</button><span class="rotate360Hint">Glissez pour faire tourner</span>':''):'<span class="muted">Aucune photo disponible</span>';
  if(thumbs)thumbs.innerHTML=urls.length>1?urls.map((u,i)=>'<button type="button" class="productThumb '+(u===main?'active':'')+'" data-url="'+esc(u)+'" onclick="selectProductImage(this.dataset.url)" aria-label="Photo '+(i+1)+'"><img src="'+esc(u)+'" alt="" loading="lazy"></button>').join(''):'';
  const count=document.querySelector('#detailGalleryCount');if(count)count.textContent=urls.length>1?('1 / '+urls.length):'';
+ window.productRotationFrames=urls;window.productRotationIndex=Math.max(0,urls.indexOf(main));window.productRotationActive=false;
+ if(stage&&urls.length>=4)attachProductRotation(stage);
 }
 function selectProductImage(url){
  const main=document.querySelector('#productMainImage');if(main)main.src=url;
+ const frames=window.productRotationFrames||[];window.productRotationIndex=Math.max(0,frames.indexOf(url));
  document.querySelectorAll('.productThumb').forEach(x=>x.classList.toggle('active',x.dataset.url===url));
+}
+function toggleProductRotation(){
+ window.productRotationActive=!window.productRotationActive;
+ const stage=document.querySelector('#detailGalleryStage'),btn=stage?.querySelector('.rotate360Button');
+ if(btn){btn.classList.toggle('active',window.productRotationActive);btn.setAttribute('aria-pressed',String(window.productRotationActive));btn.textContent=window.productRotationActive?'✓ Rotation activée':'↻ Vue 360°'}
+ if(stage)stage.classList.toggle('rotating',window.productRotationActive);
+}
+function attachProductRotation(stage){
+ let startX=0,lastX=0,dragging=false;
+ const step=12;
+ stage.onpointerdown=e=>{if(!window.productRotationActive)return;dragging=true;startX=lastX=e.clientX;stage.setPointerCapture?.(e.pointerId);stage.classList.add('dragging')};
+ stage.onpointermove=e=>{
+  if(!dragging||!window.productRotationActive)return;
+  const dx=e.clientX-lastX;lastX=e.clientX;
+  if(Math.abs(e.clientX-startX)>=step){
+   const frames=window.productRotationFrames||[],img=document.querySelector('#productMainImage');
+   if(frames.length){window.productRotationIndex=(window.productRotationIndex+(dx<0?1:-1)+frames.length)%frames.length; if(img)img.src=frames[window.productRotationIndex];document.querySelectorAll('.productThumb').forEach(x=>x.classList.toggle('active',x.dataset.url===frames[window.productRotationIndex]));}
+   startX=e.clientX;
+  }
+ };
+ const end=()=>{dragging=false;stage.classList.remove('dragging')};
+ stage.onpointerup=end;stage.onpointercancel=end;stage.onlostpointercapture=end;
 }
 function setProductUrl(id){const url=new URL(location.href);url.searchParams.set('product',id);history.replaceState({product:id},'',url.pathname+url.search+url.hash)}
 function clearProductUrl(){const url=new URL(location.href);if(!url.searchParams.has('product'))return;url.searchParams.delete('product');history.replaceState({},'',url.pathname+url.search+url.hash)}
