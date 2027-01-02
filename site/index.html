@@ -2076,6 +2076,19 @@ html body>.top .pink{color:#ffd2e1!important}
  .productDetailActions .btn{font-size:12px!important;padding:11px 8px!important;min-height:45px!important}
  .productDetailActions .detailShareBtn{grid-column:1/-1}
 }
+
+/* Product image zoom viewer */
+.productZoomViewer{position:fixed;inset:0;z-index:100000;background:rgba(12,8,11,.96);display:none;align-items:center;justify-content:center;padding:70px 18px 24px}
+.productZoomViewer.open{display:flex}
+.productZoomCanvas{width:100%;height:100%;display:grid;place-items:center;overflow:auto;touch-action:pan-x pan-y}
+.productZoomCanvas img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;transform-origin:center center;transition:transform .18s ease;cursor:zoom-in}
+.productZoomClose{position:absolute;top:18px;right:20px;width:44px;height:44px;border:1px solid rgba(255,255,255,.4);border-radius:50%;background:#fff;color:#21151b;font-size:30px;line-height:1;cursor:pointer}
+.productZoomTools{position:absolute;top:18px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid rgba(255,255,255,.22);border-radius:30px;background:rgba(35,25,31,.88);color:#fff;z-index:2}
+.productZoomTools button{min-width:34px;height:34px;padding:0 10px;border:0;border-radius:20px;background:#ed2870;color:#fff;font-size:18px;font-weight:700;cursor:pointer}
+.productZoomTools button:last-child{font-size:12px;background:#fff;color:#271720}
+.productZoomTools span{min-width:48px;text-align:center;font-size:12px;font-weight:700}
+body.productZoomOpen{overflow:hidden}
+@media(max-width:600px){.productZoomViewer{padding:68px 8px 12px}.productZoomClose{top:12px;right:12px}.productZoomTools{top:12px;left:10px;transform:none;gap:5px}.productZoomTools button:last-child{font-size:11px;padding:0 8px}}
 </style></head><body><noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1891584638682054&ev=PageView&noscript=1"/></noscript>
 <div class="top"><div class="wrap topbar"><div class="topitems"><div class="topitem"><span class="pink">♧</span> Livraison partout au Maroc</div><div class="topitem"><span class="pink">↻</span> Échange & retour facile</div><div class="topitem"><span class="pink">♡</span> Paiement à la livraison</div></div><div>Suivez-nous : Instagram · TikTok · Facebook</div></div></div>
 <header class="fashionHeader premiumHeader"><div class="wrap bar">
@@ -2534,6 +2547,36 @@ document.querySelectorAll('.productThumb').forEach(x=>x.style.borderColor='#eee'
 const active=[...document.querySelectorAll('.productThumb')].find(x=>x.dataset.url===url);
 if(active) active.style.borderColor='#ed2870';
 }
+
+let productZoomScale=1;
+function openProductZoom(){
+ const image=document.querySelector('#productMainImage');
+ if(!image||!image.src)return;
+ productZoomScale=1;
+ let viewer=document.getElementById('productZoomViewer');
+ if(!viewer){
+  viewer=document.createElement('div');viewer.id='productZoomViewer';viewer.className='productZoomViewer';
+  viewer.innerHTML='<button type="button" class="productZoomClose" onclick="closeProductZoom()" aria-label="Fermer">×</button><div class="productZoomTools"><button type="button" onclick="changeProductZoom(-0.25)" aria-label="Dézoomer">−</button><span id="productZoomLevel">100%</span><button type="button" onclick="changeProductZoom(0.25)" aria-label="Zoomer">+</button><button type="button" onclick="resetProductZoom()">Réinitialiser</button></div><div class="productZoomCanvas" onclick="if(event.target===this)closeProductZoom()"><img id="productZoomImage" alt="Zoom produit"></div>';
+  document.body.appendChild(viewer);
+ }
+ const zoomImage=document.getElementById('productZoomImage');
+ zoomImage.src=image.src;zoomImage.alt=image.alt||'Photo du produit';
+ viewer.classList.add('open');document.body.classList.add('productZoomOpen');
+ updateProductZoom();
+}
+function updateProductZoom(){
+ const image=document.getElementById('productZoomImage'),level=document.getElementById('productZoomLevel');
+ if(image)image.style.transform='scale('+productZoomScale+')';
+ if(level)level.textContent=Math.round(productZoomScale*100)+'%';
+}
+function changeProductZoom(delta){productZoomScale=Math.max(1,Math.min(4,productZoomScale+delta));updateProductZoom()}
+function resetProductZoom(){productZoomScale=1;updateProductZoom()}
+function closeProductZoom(){
+ const viewer=document.getElementById('productZoomViewer');
+ if(viewer)viewer.classList.remove('open');
+ document.body.classList.remove('productZoomOpen');
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeProductZoom()});
 function setProductUrl(id){const url=new URL(location.href);url.searchParams.set('product',id);history.replaceState({product:id},'',url.pathname+url.search+url.hash)}
 function clearProductUrl(){const url=new URL(location.href);if(!url.searchParams.has('product'))return;url.searchParams.delete('product');history.replaceState({},'',url.pathname+url.search+url.hash)}
 function copyProductLink(id){const url=new URL(location.origin+location.pathname);url.searchParams.set('product',id);const link=url.toString();if(navigator.clipboard?.writeText){navigator.clipboard.writeText(link).then(()=>alert('Lien du produit copié !')).catch(()=>prompt('Copiez le lien du produit :',link))}else prompt('Copiez le lien du produit :',link)}
@@ -2547,7 +2590,7 @@ function renderDetailGallery(id,color='',selected=''){
  const p=products.find(x=>x.id===id);if(!p)return;
  const urls=colorGallery(p,color),main=selected&&urls.includes(selected)?selected:(urls[0]||'');
  const stage=document.querySelector('#detailGalleryStage'),thumbs=document.querySelector('#detailGalleryThumbs');
- if(stage)stage.innerHTML=main?'<img id="productMainImage" src="'+esc(main)+'" alt="'+esc(p.name)+' – '+esc(color||'Vue principale')+'" onclick="window.open(this.src,&#39;_blank&#39;)" style="width:100%;height:100%;object-fit:contain;cursor:zoom-in">':'<span class="muted">Aucune photo disponible</span>';
+ if(stage)stage.innerHTML=main?'<img id="productMainImage" src="'+esc(main)+'" alt="'+esc(p.name)+' – '+esc(color||'Vue principale')+'" onclick="openProductZoom()" style="width:100%;height:100%;object-fit:contain;cursor:zoom-in">':'<span class="muted">Aucune photo disponible</span>';
  if(thumbs)thumbs.innerHTML=urls.length>1?urls.map((u,i)=>'<button type="button" class="productThumb '+(u===main?'active':'')+'" data-url="'+esc(u)+'" onclick="selectProductImage(this.dataset.url)" aria-label="Photo '+(i+1)+'"><img src="'+esc(u)+'" alt="" loading="lazy"></button>').join(''):'';
  const count=document.querySelector('#detailGalleryCount');if(count)count.textContent=urls.length>1?('1 / '+urls.length):'';
 }
