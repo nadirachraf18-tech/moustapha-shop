@@ -169,7 +169,7 @@ button{min-height:42px;touch-action:manipulation}
 </head>
 <body>
 <div class="shell">
-  <header class="top"><div class="brand"><div class="mark">M</div><div><strong>MOUSTAPHA SHOP</strong><small>Administration indépendante</small></div></div><div class="right"><span id="adminLabel" class="muted"></span><button id="logoutBtn" class="secondary hidden">Déconnexion</button></div></header>
+  <header class="top"><div class="brand"><div class="mark">M</div><div><strong>MOUSTAPHA SHOP</strong><small>Administration indépendante</small></div></div><div class="right"><span id="adminLabel" class="muted"></span><button id="notifyBtn" class="secondary hidden" type="button">🔔 Activer alertes</button><button id="logoutBtn" class="secondary hidden">Déconnexion</button></div></header>
   <section id="authView" class="panel auth">
     <h1>Admin sécurisé</h1><p class="muted">Accès privé à la gestion de votre boutique.</p>
     <div class="field"><label>Adresse API Cloudflare Worker</label><input id="apiInput" placeholder="https://votre-worker.workers.dev" autocomplete="url"><div class="apirow"><span class="muted" style="font-size:12px;align-self:center">À configurer une seule fois.</span><button id="saveApi" class="secondary">Enregistrer</button></div></div>
@@ -265,7 +265,7 @@ button{min-height:42px;touch-action:manipulation}
  $("showRecovery").onclick=()=>{$("recoveryForm").classList.toggle("hidden");$("loginForm").classList.toggle("hidden");$("setupForm").classList.add("hidden");message("Entrez la clé secrète Cloudflare pour réinitialiser votre mot de passe.");};
  $("recoverBtn").onclick=async()=>{try{message("Réinitialisation en cours…");const d=await call("/admin/recover",{method:"POST",body:JSON.stringify({setup_secret:$("recoverySecret").value,email:$("recoveryEmail").value,password:$("recoveryPassword").value})});$("recoverySecret").value="";$("recoveryPassword").value="";message(d.message,"success");$("recoveryForm").classList.add("hidden");$("loginForm").classList.remove("hidden");}catch(e){message(e.message,"error");}};
  $("setupBtn").onclick=async()=>{try{message("Création du compte…");const d=await call("/admin/setup",{method:"POST",body:JSON.stringify({setup_secret:$("setupSecret").value,email:$("setupEmail").value,password:$("setupPassword").value})});$("setupSecret").value="";$("setupPassword").value="";message(d.message,"success");}catch(e){message(e.message,"error");}};
- async function showApp(admin){$("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("adminLabel").textContent=admin.email;$("accountRole").textContent=admin.role;await Promise.all([loadProducts(),loadCategories(),loadDashboard(),loadOrders()]);}
+ async function showApp(admin){$("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("adminLabel").textContent=admin.email;$("accountRole").textContent=admin.role;await Promise.all([loadProducts(),loadCategories(),loadDashboard(),loadOrders()]);startTeamAlerts();}
  async function renderProducts(){
    const term=($("productSearch")?.value||"").trim().toLowerCase();
    const filter=$("productFilter")?.value||"all";
@@ -354,7 +354,58 @@ function openModal(p){$("productForm").reset();$("productId").value=p?.id||"";$(
  $("productRows").onclick=async e=>{const edit=e.target.dataset.edit,del=e.target.dataset.delete;if(edit){openModal(products.find(p=>p.id===edit));}if(del&&confirm("Supprimer définitivement ce produit ?")){try{await call("/admin/products/"+encodeURIComponent(del),{method:"DELETE"});await loadProducts();}catch(err){alert(err.message);}}};
  $("productForm").onsubmit=async e=>{e.preventDefault();const id=$("productId").value;try{const variants=readColorVariants();const videoFile=$("pVideoFile").files?.[0];if(videoFile){$("productMessage").className="muted";$("productMessage").textContent="Envoi de la vidéo vers Cloudflare R2…";const uploadedVideoUrl=await uploadProductVideo(videoFile);$("pVideoUrl").value=uploadedVideoUrl;}let imageUrl=await uploadProductImage();for(const card of $("colorVariantList").querySelectorAll(".color-variant-card")){const color=card.querySelector("[data-color-name]").value.trim(),file=card.querySelector("[data-color-file]").files[0];if(file){variants.color_images[color]=await uploadImageFile(file);}else if(!variants.color_images[color]){const url=card.querySelector("[data-color-image]").value.trim();if(url)variants.color_images[color]=url;}}if(!imageUrl)imageUrl=Object.values(variants.color_images)[0]||"";const payload={name:$("pName").value,price:$("pPrice").value,old_price:$("pOldPrice").value||null,stock:variants.total,category_id:$("pCategory").value||null,description:$("pDescription").value,video_url:$("pVideoUrl").value.trim()||null,videos:$("pVideoUrl").value.trim()?[{url:$("pVideoUrl").value.trim(),title:$("pVideoTitle").value.trim()||"Voir la qualité"}]:[],images:imageUrl?[imageUrl]:[],sizes:variants.sizes,colors:variants.colors,variant_stock:variants.variant_stock,color_images:variants.color_images,is_active:$("pActive").checked,is_featured:$("pFeatured").checked};await call(id?"/admin/products/"+encodeURIComponent(id):"/admin/products",{method:id?"PUT":"POST",body:JSON.stringify(payload)});closeModal();await loadProducts();}catch(err){$("productMessage").className="error";$("productMessage").textContent=err.message;}};
  $("pVideoFile").onchange=()=>{const file=$("pVideoFile").files?.[0];if(!file){$("pVideoPreview").innerHTML="";return;}if(file.size>100*1024*1024){$("pVideoFile").value="";$("pVideoPreview").textContent="La vidéo dépasse 100 Mo.";return;}const previewUrl=URL.createObjectURL(file);$("pVideoPreview").innerHTML='<video controls playsinline preload="metadata" style="width:min(100%,420px);max-height:220px;border-radius:10px;background:#000" src="'+previewUrl+'"></video>';};
- $("addColorVariant").onclick=()=>{const rows=[...$("colorVariantList").querySelectorAll(".color-variant-card")].map(card=>{const sizes=[...card.querySelectorAll(".size-stock-row")].map(row=>({size:row.querySelector("[data-size-name]").value,qty:Number(row.querySelector("[data-size-qty]").value||0)}));return {color:card.querySelector("[data-color-name]").value,image:card.querySelector("[data-color-image]").value,sizes:sizes.map(x=>x.size),stocks:Object.fromEntries(sizes.map(x=>[x.size,x.qty]))};});rows.push({color:"",image:"",sizes:[],stocks:{}});renderColorVariants(rows);};$("colorVariantList").onclick=e=>{const card=e.target.closest(".color-variant-card");if(!card)return;if(e.target.closest("[data-add-size]")){addSizeRow(card.querySelector(".size-stock-list"));updateVariantTotal(card);}if(e.target.closest("[data-remove-size]")){e.target.closest(".size-stock-row").remove();updateVariantTotal(card);}if(e.target.closest("[data-remove-color]"))card.remove();};$("colorVariantList").oninput=e=>{const card=e.target.closest(".color-variant-card");if(card&&e.target.matches("[data-size-qty]"))updateVariantTotal(card);if(card&&e.target.matches("[data-color-image]")){const url=e.target.value.trim();card.querySelector("[data-preview]").innerHTML=url?'<img class="color-image-preview" src="'+esc(url)+'" alt="Photo couleur">':'<div class="color-image-empty">Aucune photo choisie</div>';}};$("colorVariantList").onchange=e=>{if(!e.target.matches("[data-color-file]"))return;const card=e.target.closest(".color-variant-card"),file=e.target.files?.[0];if(file){const reader=new FileReader();reader.onload=()=>{card.querySelector("[data-preview]").innerHTML='<img class="color-image-preview" src="'+reader.result+'" alt="Aperçu couleur">';};reader.readAsDataURL(file);}};$("logoutBtn").onclick=async()=>{try{await call("/admin/logout",{method:"POST",body:"{}"});}catch(e){}token="";sessionStorage.removeItem("ms_admin_token");$("appView").classList.add("hidden");$("authView").classList.remove("hidden");$("logoutBtn").classList.add("hidden");$("adminLabel").textContent="";};
+ $("addColorVariant").onclick=()=>{const rows=[...$("colorVariantList").querySelectorAll(".color-variant-card")].map(card=>{const sizes=[...card.querySelectorAll(".size-stock-row")].map(row=>({size:row.querySelector("[data-size-name]").value,qty:Number(row.querySelector("[data-size-qty]").value||0)}));return {color:card.querySelector("[data-color-name]").value,image:card.querySelector("[data-color-image]").value,sizes:sizes.map(x=>x.size),stocks:Object.fromEntries(sizes.map(x=>[x.size,x.qty]))};});rows.push({color:"",image:"",sizes:[],stocks:{}});renderColorVariants(rows);};$("colorVariantList").onclick=e=>{const card=e.target.closest(".color-variant-card");if(!card)return;if(e.target.closest("[data-add-size]")){addSizeRow(card.querySelector(".size-stock-list"));updateVariantTotal(card);}if(e.target.closest("[data-remove-size]")){e.target.closest(".size-stock-row").remove();updateVariantTotal(card);}if(e.target.closest("[data-remove-color]"))card.remove();};$("colorVariantList").oninput=e=>{const card=e.target.closest(".color-variant-card");if(card&&e.target.matches("[data-size-qty]"))updateVariantTotal(card);if(card&&e.target.matches("[data-color-image]")){const url=e.target.value.trim();card.querySelector("[data-preview]").innerHTML=url?'<img class="color-image-preview" src="'+esc(url)+'" alt="Photo couleur">':'<div class="color-image-empty">Aucune photo choisie</div>';}};$("colorVariantList").onchange=e=>{if(!e.target.matches("[data-color-file]"))return;const card=e.target.closest(".color-variant-card"),file=e.target.files?.[0];if(file){const reader=new FileReader();reader.onload=()=>{card.querySelector("[data-preview]").innerHTML='<img class="color-image-preview" src="'+reader.result+'" alt="Aperçu couleur">';};reader.readAsDataURL(file);}};$("logoutBtn").onclick=async()=>{if(alertTimer)clearInterval(alertTimer);alertBaseline=false;alertOrders.clear();alertProducts.clear();try{await call("/admin/logout",{method:"POST",body:"{}"});}catch(e){}token="";sessionStorage.removeItem("ms_admin_token");$("appView").classList.add("hidden");$("authView").classList.remove("hidden");$("logoutBtn").classList.add("hidden");$("adminLabel").textContent="";};
+ 
+ let alertBaseline=false, alertOrders=new Map(), alertProducts=new Map(), alertTimer=null, alertPermission=false;
+ function notifyTeam(title,body,tag){
+   if(!("Notification" in window)||Notification.permission!=="granted")return;
+   const opts={body,tag:"ms-"+tag,icon:"./icon.svg",badge:"./icon.svg",renotify:false};
+   if("serviceWorker" in navigator) navigator.serviceWorker.ready.then(reg=>reg.showNotification(title,opts)).catch(()=>new Notification(title,opts));
+   else new Notification(title,opts);
+ }
+ async function enableTeamAlerts(){
+   if(!("Notification" in window)){alert("Les notifications ne sont pas prises en charge par ce navigateur.");return;}
+   const permission=await Notification.requestPermission();
+   if(permission!=="granted"){alert("Autorise les notifications dans les paramètres du navigateur.");return;}
+   alertPermission=true;
+   $("notifyBtn").textContent="🔔 Alertes activées";
+   $("notifyBtn").classList.add("active");
+   notifyTeam("Moustapha Team","Les alertes sont activées sur cet appareil.","welcome");
+ }
+ $("notifyBtn").onclick=enableTeamAlerts;
+ async function checkTeamAlerts(){
+   if(!token||!alertPermission||Notification.permission!=="granted")return;
+   try{
+     const [od,pd]=await Promise.all([call("/admin/orders"),call("/admin/products")]);
+     const nextOrders=new Map((od.orders||[]).map(o=>[String(o.id),o]));
+     const nextProducts=new Map((pd.products||[]).map(p=>[String(p.id),p]));
+     if(alertBaseline){
+       for(const [id,o] of nextOrders){
+         const before=alertOrders.get(id);
+         if(!before)notifyTeam("Nouvelle commande",String(o.order_number||id)+" · "+String(o.customer_name||"Client")+" · "+Number(o.total||0)+" DH","order-"+id);
+         else if(before.status!==o.status)notifyTeam("Statut de commande modifié",(o.order_number||id)+" : "+String(before.status)+" → "+String(o.status),"status-"+id+"-"+o.status);
+       }
+       for(const [id,p] of nextProducts){
+         const before=alertProducts.get(id),stock=Number(p.stock||0);
+         if(!before)notifyTeam("Nouveau produit",String(p.name||"Produit")+" a été ajouté.","product-new-"+id);
+         else if(JSON.stringify([before.name,before.price,before.stock,before.is_active,before.colors,before.variant_stock])!==JSON.stringify([p.name,p.price,p.stock,p.is_active,p.colors,p.variant_stock]))notifyTeam("Produit modifié",String(p.name||"Un produit")+" : informations ou stock mis à jour.","product-edit-"+id+"-"+String(p.updated_at||stock));
+         const oldStock=Number(before?.stock||0);
+         if(before&&oldStock>5&&stock<=5)notifyTeam(stock===0?"Produit épuisé":"Stock faible",String(p.name||"Produit")+" : "+stock+" unité(s) restante(s).","stock-"+id+"-"+stock);
+       }
+       for(const [id,p] of alertProducts)if(!nextProducts.has(id))notifyTeam("Produit supprimé",String(p.name||"Un produit")+" a été supprimé par un membre de l'équipe.","product-delete-"+id);
+     }
+     alertOrders=nextOrders;alertProducts=nextProducts;alertBaseline=true;
+   }catch(e){console.warn("Team alerts:",e.message);}
+ }
+ function startTeamAlerts(){
+   $("notifyBtn").classList.remove("hidden");
+   if("Notification" in window&&Notification.permission==="granted"){
+     alertPermission=true;$("notifyBtn").textContent="🔔 Alertes activées";checkTeamAlerts();
+   }
+   if(alertTimer)clearInterval(alertTimer);
+   alertTimer=setInterval(checkTeamAlerts,30000);
+ }
+
  async function restore(){if(!api)return;try{const d=await call("/admin/me");await showApp(d.admin);}catch(e){token="";sessionStorage.removeItem("ms_admin_token");}}
  checkSetup();restore();
 })();
